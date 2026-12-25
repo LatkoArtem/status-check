@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import { render } from "@react-email/render";
 import { db } from "~/server/db";
 import { commitments, notifications, profiles } from "~/server/db/schema";
