@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { createBrowserClient } from "@supabase/ssr";
+import { createClient } from "~/lib/supabase/client";
 import { api } from "~/trpc/react";
 
 export function useRealtimeNotifications(userId: string | undefined) {
@@ -10,10 +10,9 @@ export function useRealtimeNotifications(userId: string | undefined) {
   useEffect(() => {
     if (!userId) return;
 
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    );
+    // The shared client reads the session cookie. Without it the channel is
+    // anonymous and row level security hides every notification.
+    const supabase = createClient();
 
     const channel = supabase
       .channel(`notifications:${userId}`)
