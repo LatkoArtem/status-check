@@ -38,7 +38,7 @@ export function Header() {
               {user.name}
             </span>
             {user.role === "admin" && (
-              <span className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
+              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
                 {t("settings.role.admin")}
               </span>
             )}

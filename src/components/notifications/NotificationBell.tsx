@@ -139,7 +139,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
                     <p className="text-xs text-muted-foreground">
                       {t(`types.${n.type}`)}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground/60">
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {formatDistanceToNow(new Date(n.createdAt), {
                         addSuffix: true,
                         locale: dateLocale,

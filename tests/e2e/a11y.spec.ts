@@ -63,14 +63,18 @@ test.describe("a11y — authenticated pages", () => {
     expect(severe).toEqual([]);
   });
 
-  test("commitments (uk)", async ({ page }) => {
-    await page.goto(`${BASE}/uk/commitments`);
-    await page.locator("h1").waitFor({ state: "visible" });
-    const results = await builder(page).analyze();
-    const severe = severeViolations(results);
-    if (severe.length) console.log("commitments severe:", JSON.stringify(severe, null, 2));
-    expect(severe).toEqual([]);
-  });
+  for (const theme of ["dark", "light"]) {
+    test(`commitments (uk), ${theme} theme`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      await page.goto(`${BASE}/uk/commitments`);
+      // The demo data has a row with every status.
+      await page.locator("tr").nth(1).waitFor({ state: "visible" });
+      const results = await builder(page).analyze();
+      const severe = severeViolations(results);
+      if (severe.length) console.log("commitments severe:", JSON.stringify(severe, null, 2));
+      expect(severe).toEqual([]);
+    });
+  }
 
   test("settings (uk) — admin view", async ({ page }) => {
     await page.goto(`${BASE}/uk/settings`);

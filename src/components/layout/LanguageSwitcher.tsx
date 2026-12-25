@@ -23,8 +23,9 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   const params = useParams();
   const [pending, startTransition] = useTransition();
 
+  const next = locale === "uk" ? "en" : "uk";
+
   const toggle = () => {
-    const next = locale === "uk" ? "en" : "uk";
     startTransition(() => {
       // `pathname` here is the un-prefixed path (e.g. "/calendar"). next-intl
       // re-applies the chosen locale, preserving any [param] segments.
@@ -40,13 +41,13 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     <button
       onClick={toggle}
       disabled={pending}
-      aria-label={t("switchLanguage")}
+      aria-label={`${t("switchLanguage")}: ${next.toUpperCase()}`}
       className={cn(
         "flex h-8 items-center rounded-md px-2 text-xs font-medium uppercase tracking-wide text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50",
         className,
       )}
     >
-      {locale === "uk" ? "EN" : "UK"}
+      {next.toUpperCase()}
     </button>
   );
 }

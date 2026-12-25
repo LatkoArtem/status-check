@@ -55,9 +55,12 @@ test.describe("Settings — admin", () => {
     const original = await select.inputValue();
     const next = original === "admin" ? "member" : "admin";
     await select.selectOption(next);
-    await expect(page.locator("text=Змінити роль")).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator("text=Роль змінено")).toBeVisible({ timeout: 5_000 });
+    await page.reload();
+    await expect(select).toHaveValue(next);
     // Revert to keep test fixtures stable
-    await page.locator("select[aria-label='Змінити роль']").first().selectOption(original);
+    await select.selectOption(original);
+    await expect(page.locator("text=Роль змінено")).toBeVisible({ timeout: 5_000 });
   });
 });
 
