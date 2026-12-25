@@ -32,7 +32,7 @@ services:
 
   # GoTrue, the sign-in service of Supabase
   auth:
-    image: public.ecr.aws/supabase/gotrue:v2.157.0
+    image: supabase/gotrue:v2.157.0
     restart: unless-stopped
     depends_on:
       db:
