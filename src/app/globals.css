@@ -229,6 +229,12 @@ input[type="color"] {
 }
 
 /* Toolbar title */
+/* On a phone the three groups of buttons do not fit in one row. */
+.fc .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .fc .fc-toolbar-title {
   font-size: 1rem;
   font-weight: 600;
