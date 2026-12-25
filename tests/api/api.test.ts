@@ -230,3 +230,11 @@ describe("reminder a day before the deadline", () => {
     assert.match(emails[2]!.subject, /soon/);
   });
 });
+
+test("people with the same name keep their order after a role change", async () => {
+  await pg.exec("UPDATE profiles SET name = 'Same' WHERE role = 'member'");
+  const order = async () => (await as("admin").user.list()).map((u) => u.email);
+  const before = await order();
+  await as("admin").user.updateRole({ userId: PEOPLE.author, role: "member" });
+  assert.deepEqual(await order(), before);
+});

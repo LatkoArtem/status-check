@@ -145,7 +145,7 @@ export const commitmentRouter = createTRPCRouter({
         .leftJoin(updater, eq(commitments.updatedBy, updater.id))
         .leftJoin(projects, eq(commitments.projectId, projects.id))
         .where(conditions.length ? and(...conditions) : undefined)
-        .orderBy(asc(commitments.deadline));
+        .orderBy(asc(commitments.deadline), asc(commitments.createdAt));
     }),
 
   byId: protectedProcedure
