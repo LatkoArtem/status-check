@@ -1,6 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { LoginForm } from "~/components/auth/LoginForm";
 
+// DEMO_DATA is read on each request, not baked in at build time.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata() {
   const t = await getTranslations("auth");
   return { title: `${t("loginTitle")} — Status Check` };
@@ -17,7 +20,7 @@ export default async function LoginPage() {
           </h1>
           <p className="text-sm text-muted-foreground">{t("loginSubtitle")}</p>
         </div>
-        <LoginForm />
+        <LoginForm demo={process.env.DEMO_DATA === "1"} />
       </div>
     </div>
   );

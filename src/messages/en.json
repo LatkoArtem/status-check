@@ -37,6 +37,12 @@
       "loginFailed": "Invalid email or password",
       "registerFailed": "Registration failed. Please try again.",
       "emailAlreadyExists": "An account with this email already exists. Try signing in."
+    },
+    "demo": {
+      "title": "Demo: an invented team",
+      "hint": "Pick an account, then sign in.",
+      "admin": "Administrator",
+      "member": "Member"
     }
   },
   "nav": {
