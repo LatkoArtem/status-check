@@ -54,4 +54,31 @@ test.describe("Commitments list page", () => {
     await page.click("button:has-text('Очистити фільтри')");
     await expect(page.locator(`text=${sharedTitle}`)).toBeVisible();
   });
+
+  test("an edited commitment shows the new text at once", async ({ page }) => {
+    const title = `E2E Edit ${Date.now()}`;
+    await page.click("button:has-text('Нове зобов\\'язання')");
+    await page.fill("#commitment-title", title);
+    await page.fill("#commitment-description", "Old description");
+    await page.fill("#commitment-deadline", "2020-01-15T10:00");
+    await page.click("button[type='submit']:has-text('Зберегти')");
+
+    // The deadline is in the past, so the status is "expired".
+    const row = page.locator("tr").filter({ hasText: title });
+    await expect(row).toContainText("Прострочено");
+
+    await row.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Old description");
+    await dialog.getByRole("button", { name: "Редагувати" }).click();
+    await page.fill("#commitment-description", "");
+    await page.fill("#commitment-deadline", "2099-01-15T10:00");
+    await page.click("button[type='submit']:has-text('Зберегти')");
+    await expect(dialog).toHaveCount(0);
+
+    await expect(row).toContainText("Очікує перевірки");
+    await row.click();
+    await expect(dialog).toContainText("2099");
+    await expect(dialog).not.toContainText("Old description");
+  });
 });

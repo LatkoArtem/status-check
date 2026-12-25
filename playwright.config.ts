@@ -1,15 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Status Check — Playwright config
+ * Runs against the app from docker-compose.yml. Start it first:
  *
- * Targets the Docker Compose app on http://localhost:3000.
+ *   docker compose up --build --detach
  *
- * Projects are split across three browsers (chromium, firefox, webkit) and
- * three viewports (desktop, tablet, mobile) so the same suite runs cross-browser
- * and cross-device. Each project also depends on `setup` which registers two
- * fresh users via the UI (first = admin, second = member) and persists their
- * authenticated sessions to storage state for downstream tests.
+ * The same tests go through three browsers and three screen sizes. The "setup"
+ * project runs before them: see tests/e2e/auth.setup.ts.
  */
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";

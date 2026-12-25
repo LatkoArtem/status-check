@@ -1,4 +1,5 @@
 import { type Page, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -32,6 +33,18 @@ export function readUsers(): PersistedUsers {
 export function writeUsers(users: PersistedUsers) {
   fs.mkdirSync(AUTH_DIR, { recursive: true });
   fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+}
+
+/**
+ * Runs SQL in the database of the running docker-compose.yml. If the stack was
+ * started with `docker compose -p <name>`, set COMPOSE_PROJECT_NAME=<name>.
+ */
+export function psql(sql: string): string {
+  return execFileSync(
+    "docker",
+    ["compose", "exec", "-T", "db", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-tAc", sql],
+    { encoding: "utf8" },
+  ).trim();
 }
 
 export function uniqueEmail(prefix: string) {

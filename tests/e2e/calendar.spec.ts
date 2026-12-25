@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE, readUsers } from "./helpers";
+import { BASE } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
