@@ -16,16 +16,16 @@ interface AssignedEmailProps {
   recipientName: string;
   commitmentTitle: string;
   deadline: Date;
-  role: "виконавець" | "перевіряючий";
-  appUrl?: string;
+  role: "executor" | "checker";
 }
+
+const ROLE_LABELS = { executor: "виконавцем", checker: "перевіряючим" };
 
 export function AssignedEmail({
   recipientName,
   commitmentTitle,
   deadline,
   role,
-  appUrl = "http://localhost:3000",
 }: AssignedEmailProps) {
   const deadlineStr = format(new Date(deadline), "dd MMMM yyyy, HH:mm", {
     locale: uk,
@@ -34,14 +34,14 @@ export function AssignedEmail({
   return (
     <Html lang="uk">
       <Head />
-      <Preview>Вас призначено {role}ом: {commitmentTitle}</Preview>
+      <Preview>Вас призначено {ROLE_LABELS[role]}: {commitmentTitle}</Preview>
       <Body style={body}>
         <Container style={container}>
           <Heading style={h1}>Status Check</Heading>
           <Hr style={hr} />
           <Text style={greeting}>Привіт, {recipientName}!</Text>
           <Text style={paragraph}>
-            Вас призначено <strong>{role}ом</strong> у зобов'язанні:
+            Вас призначено <strong>{ROLE_LABELS[role]}</strong> у зобов’язанні:
           </Text>
           <Section style={commitmentBox}>
             <Text style={titleStyle}>{commitmentTitle}</Text>
@@ -51,7 +51,7 @@ export function AssignedEmail({
             Увійдіть до системи, щоб переглянути деталі.
           </Text>
           <Hr style={hr} />
-          <Text style={footer}>Status Check — система контролю зобов'язань</Text>
+          <Text style={footer}>Status Check — система контролю зобов’язань</Text>
         </Container>
       </Body>
     </Html>

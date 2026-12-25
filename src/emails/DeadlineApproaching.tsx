@@ -39,7 +39,7 @@ export function DeadlineApproachingEmail({
           <Hr style={hr} />
           <Text style={greeting}>Привіт, {recipientName}!</Text>
           <Text style={paragraph}>
-            Нагадуємо: до дедлайну зобов'язання залишилось менше{" "}
+            Нагадуємо: до дедлайну зобов’язання залишилось менше{" "}
             <strong>24 годин</strong>.
           </Text>
           <Section style={commitmentBox}>
@@ -51,7 +51,7 @@ export function DeadlineApproachingEmail({
             Будь ласка, перевірте статус виконання та оновіть його в системі.
           </Text>
           <Hr style={hr} />
-          <Text style={footer}>Status Check — система контролю зобов'язань</Text>
+          <Text style={footer}>Status Check — система контролю зобов’язань</Text>
         </Container>
       </Body>
     </Html>

@@ -52,7 +52,7 @@ export function StatusChangedEmail({
           <Hr style={hr} />
           <Text style={greeting}>Привіт, {recipientName}!</Text>
           <Text style={paragraph}>
-            Статус зобов'язання було змінено користувачем{" "}
+            Статус зобов’язання було змінено користувачем{" "}
             <strong>{changedByName}</strong>:
           </Text>
           <Section style={commitmentBox}>
@@ -71,7 +71,7 @@ export function StatusChangedEmail({
             Увійдіть до системи, щоб переглянути деталі.
           </Text>
           <Hr style={hr} />
-          <Text style={footer}>Status Check — система контролю зобов'язань</Text>
+          <Text style={footer}>Status Check — система контролю зобов’язань</Text>
         </Container>
       </Body>
     </Html>

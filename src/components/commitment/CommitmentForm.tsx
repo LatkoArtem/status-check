@@ -97,7 +97,7 @@ export function CommitmentForm({
       updateMutation.mutate({
         id: initialData.id,
         title: title.trim(),
-        description: description.trim() || undefined,
+        description: description.trim() || null,
         projectId: projectId || null,
         responsibleExecutorId: executorId || null,
         responsibleCheckerId: checkerId || null,

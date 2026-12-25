@@ -46,10 +46,6 @@ export function CommitmentModal({
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
-    setMode(initialMode);
-  }, [initialMode, isOpen]);
-
-  useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -85,7 +81,7 @@ export function CommitmentModal({
   const deleteCommitment = api.commitment.delete.useMutation({
     onSuccess: () => {
       toast.success(t("commitment.deleted"));
-      void utils.commitment.list.invalidate();
+      void utils.commitment.invalidate();
       onMutationSuccess?.();
       onClose();
     },
@@ -93,7 +89,7 @@ export function CommitmentModal({
   });
 
   const handleMutationSuccess = () => {
-    void utils.commitment.list.invalidate();
+    void utils.commitment.invalidate();
     onMutationSuccess?.();
     onClose();
   };
