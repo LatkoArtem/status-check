@@ -68,6 +68,10 @@ export function CommitmentModal({
     (currentUser.id === commitment.authorId || currentUser.role === "admin");
 
   const utils = api.useUtils();
+  // On a slow connection the first list request can still be on its way. It left
+  // before the change, and React Query would reuse its answer, so drop it.
+  const refresh = () =>
+    void utils.commitment.list.cancel().then(() => utils.commitment.invalidate());
 
   const updateStatus = api.commitment.updateStatus.useMutation({
     onSuccess: () => {
@@ -81,7 +85,7 @@ export function CommitmentModal({
   const deleteCommitment = api.commitment.delete.useMutation({
     onSuccess: () => {
       toast.success(t("commitment.deleted"));
-      void utils.commitment.invalidate();
+      refresh();
       onMutationSuccess?.();
       onClose();
     },
@@ -89,7 +93,7 @@ export function CommitmentModal({
   });
 
   const handleMutationSuccess = () => {
-    void utils.commitment.invalidate();
+    refresh();
     onMutationSuccess?.();
     onClose();
   };

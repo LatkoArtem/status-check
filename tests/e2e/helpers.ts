@@ -106,3 +106,19 @@ export async function ensureLoggedIn(
     await login(page, email, password);
   }
 }
+
+/** Holds back the first answer that contains `procedure` until release() is called. */
+export async function holdFirstAnswer(page: Page, procedure: string) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let first = true;
+  await page.route(`**/api/trpc/**${procedure}**`, async (route) => {
+    if (!first) return route.continue();
+    first = false;
+    const response = await route.fetch();
+    await held;
+    // The page may have dropped this request by now.
+    await route.fulfill({ response }).catch(() => undefined);
+  });
+  return release;
+}

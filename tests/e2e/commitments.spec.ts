@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE } from "./helpers";
+import { BASE, holdFirstAnswer } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
@@ -58,6 +58,21 @@ test.describe("Commitments list page", () => {
     await expect(page.locator(`text=${sharedTitle}`)).toHaveCount(0);
     await page.click("button:has-text('Очистити фільтри')");
     await expect(page.locator(`text=${sharedTitle}`)).toBeVisible();
+  });
+
+  test("a commitment created before the list has loaded is in the list", async ({ page }) => {
+    // beforeEach has opened the page already, and its requests must not count.
+    await page.goto("about:blank");
+    const release = await holdFirstAnswer(page, "commitment.list");
+    const title = `E2E Slow ${Date.now()}`;
+    await page.goto(`${BASE}/uk/commitments`);
+    await page.click("button:has-text('Нове зобов\\'язання')");
+    await page.fill("#commitment-title", title);
+    await page.fill("#commitment-deadline", "2099-01-15T10:00");
+    await page.click("button[type='submit']:has-text('Зберегти')");
+    await expect(page.locator("text=Зобов'язання створено")).toBeVisible();
+    release();
+    await expect(page.locator("tr").filter({ hasText: title })).toBeVisible();
   });
 
   test("an edited commitment shows the new text at once", async ({ page }) => {

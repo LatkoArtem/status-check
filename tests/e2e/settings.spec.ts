@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE } from "./helpers";
+import { BASE, holdFirstAnswer } from "./helpers";
 
 test.describe("Settings — admin", () => {
   test.use({ storageState: "playwright/.auth/admin.json" });
@@ -28,6 +28,18 @@ test.describe("Settings — admin", () => {
     await page.click("button:has-text('Зберегти')");
     await expect(page.locator("text=Проєкт створено")).toBeVisible({ timeout: 5_000 });
     await expect(page.locator(`text=${projectName}`)).toBeVisible();
+  });
+
+  test("a project created before the list has loaded is in the list", async ({ page }) => {
+    const release = await holdFirstAnswer(page, "project.list");
+    const name = `E2E Slow ${Date.now()}`;
+    await page.click("button:has-text('Проєкти')");
+    await page.click("button:has-text('Новий проєкт')");
+    await page.locator("#project-name").fill(name);
+    await page.click("button:has-text('Зберегти')");
+    await expect(page.locator("text=Проєкт створено")).toBeVisible();
+    release();
+    await expect(page.locator(`text=${name}`)).toBeVisible();
   });
 
   test("admin can edit a project", async ({ page }) => {
