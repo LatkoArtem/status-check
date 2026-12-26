@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE, TEST_PASSWORD, readUsers, gotoLogin, gotoRegister, login, register, uniqueEmail } from "./helpers";
+import { BASE, TEST_PASSWORD, readUsers, gotoLogin, gotoRegister, holdScripts, login, register, uniqueEmail } from "./helpers";
 
 test.describe("Auth — public pages", () => {
   test("login page renders all controls (uk)", async ({ page }) => {
@@ -12,6 +12,7 @@ test.describe("Auth — public pages", () => {
 
   test("login page renders all controls (en)", async ({ page }) => {
     await gotoLogin(page, "en");
+    await expect(page).toHaveTitle("Welcome back — Status Check");
     await expect(page.locator("input#email")).toBeVisible();
     await expect(page.locator("input#password")).toBeVisible();
     await expect(page.locator("button[type='submit']")).toBeVisible();
@@ -19,6 +20,7 @@ test.describe("Auth — public pages", () => {
 
   test("register page renders all controls (uk)", async ({ page }) => {
     await gotoRegister(page, "uk");
+    await expect(page).toHaveTitle("Створити акаунт — Status Check");
     await expect(page.locator("input#name")).toBeVisible();
     await expect(page.locator("input#email")).toBeVisible();
     await expect(page.locator("input#password")).toBeVisible();
@@ -82,12 +84,7 @@ test.describe("Auth — public pages", () => {
   });
 
   test("text typed before the page is ready is kept", async ({ page }) => {
-    let release = () => {};
-    const held = new Promise<void>((resolve) => (release = resolve));
-    await page.route("**/_next/static/**/*.js", async (route) => {
-      await held;
-      await route.continue();
-    });
+    const release = await holdScripts(page);
     const { admin } = readUsers();
     await page.goto(`${BASE}/uk/login`, { waitUntil: "commit" });
     await page.fill("#email", admin.email);

@@ -122,3 +122,14 @@ export async function holdFirstAnswer(page: Page, procedure: string) {
   });
   return release;
 }
+
+/** Holds back the scripts of the page, as a slow connection does, until release() is called. */
+export async function holdScripts(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  return release;
+}

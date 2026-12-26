@@ -76,8 +76,6 @@ test.describe("Layout — mobile sidebar", () => {
 test.describe("i18n — locale switch", () => {
   test("switching locale changes URL and text", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
-    // The calendar appears only when the page is ready to react to clicks.
-    await page.locator(".fc").waitFor();
     await expect(page.locator("h1")).toContainText("Календар");
     await page.click("button:has-text('EN')");
     await expect(page).toHaveURL(/\/en\/calendar/, { timeout: 10_000 });
@@ -99,8 +97,6 @@ test.describe("i18n — locale switch", () => {
 test.describe("Theme toggle", () => {
   test("toggling theme flips html.dark class", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
-    // The calendar appears only when the page is ready to react to clicks.
-    await page.locator(".fc").waitFor();
     const html = page.locator("html");
     const initial = await html.getAttribute("class");
     await page.click("button[aria-label='Переключити тему'], button[aria-label='Toggle theme']");
@@ -118,7 +114,6 @@ test.describe("Theme toggle", () => {
 test.describe("Notifications bell", () => {
   test("bell is visible and opens dropdown", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
-    await page.locator(".fc").waitFor();
     const bell = page.locator("button[aria-label='Сповіщення'], button[aria-label='Notifications']");
     await expect(bell).toBeVisible();
     await bell.click();
@@ -127,7 +122,6 @@ test.describe("Notifications bell", () => {
 
   test("empty state renders when no notifications", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
-    await page.locator(".fc").waitFor();
     await page.click("button[aria-label='Сповіщення'], button[aria-label='Notifications']");
     // Either notifications exist OR the empty state shows
     const noNotifs = page.locator("text=Немає сповіщень");

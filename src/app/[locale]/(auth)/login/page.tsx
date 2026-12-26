@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth");
-  return { title: `${t("loginTitle")} — Status Check` };
+  return { title: t("loginTitle") };
 }
 
 export default async function LoginPage() {

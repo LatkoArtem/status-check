@@ -1,10 +1,14 @@
 import { test, expect } from "@playwright/test";
-import { BASE, psql } from "./helpers";
+import { BASE, holdScripts, psql } from "./helpers";
 
 test.describe("Demo data", () => {
   test("the sign-in page offers the demo admin, who sees the demo team", async ({ page }) => {
-    await page.goto(`${BASE}/en/login`);
-    await page.getByRole("button", { name: "Administrator" }).click();
+    const release = await holdScripts(page);
+    await page.goto(`${BASE}/en/login`, { waitUntil: "commit" });
+    const fillIn = page.getByRole("button", { name: "Administrator" });
+    await expect(fillIn).toBeDisabled();
+    release();
+    await fillIn.click();
     await page.locator("button[type='submit']").click();
     await expect(page).toHaveURL(/\/en\/calendar/, { timeout: 30_000 });
     await page.goto(`${BASE}/en/commitments`);

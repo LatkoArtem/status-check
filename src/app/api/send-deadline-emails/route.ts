@@ -15,8 +15,8 @@ export async function POST(req: NextRequest) {
   }
 
   const now = new Date();
-  const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const ago23h = new Date(now.getTime() - 23 * 60 * 60 * 1000);
+  const DAY = 24 * 60 * 60 * 1000;
+  const in24h = new Date(now.getTime() + DAY);
 
   // Find commitments with deadline in next 24 hours that are still pending
   const upcoming = await db.query.commitments.findMany({
@@ -44,24 +44,27 @@ export async function POST(req: NextRequest) {
     ].filter((id): id is string => !!id);
 
     for (const userId of targets) {
-      // Deduplicate: skip if already notified in last 23 hours
+      // One reminder per deadline: skip if there is one from the 24 hours
+      // before it. After the deadline is moved, an older one does not count.
       const existing = await db.query.notifications.findFirst({
         where: and(
           eq(notifications.commitmentId, commitment.id),
           eq(notifications.userId, userId),
           eq(notifications.type, "deadline_approaching"),
-          gte(notifications.createdAt, ago23h),
+          gte(notifications.createdAt, new Date(commitment.deadline.getTime() - DAY)),
         ),
         columns: { id: true },
       });
 
       if (existing) continue;
 
-      // Create notification record
+      // Create notification record. It takes the time from the same clock as the
+      // search above, or a slower database clock could put it before the window.
       await db.insert(notifications).values({
         userId,
         commitmentId: commitment.id,
         type: "deadline_approaching",
+        createdAt: now,
       });
 
       // Send email

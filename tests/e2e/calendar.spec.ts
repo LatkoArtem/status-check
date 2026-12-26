@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE } from "./helpers";
+import { BASE, holdScripts } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
@@ -22,6 +22,36 @@ test.describe("Calendar page", () => {
     await expect(pill).toHaveClass(/text-primary|bg-primary/);
     await pill.click();
     await expect(pill).not.toHaveClass(/bg-primary\/10/);
+  });
+
+  test("a chosen filter stays after a reload", async ({ page }) => {
+    const pill = page.getByRole("button", { name: "Виконано" });
+    await pill.click();
+    await expect(pill).toHaveClass(/bg-primary\/10/);
+
+    // React reports a page that differs from the one the server sent.
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.reload();
+    await page.locator(".fc").waitFor();
+    await expect(pill).toHaveClass(/bg-primary\/10/);
+    expect(errors.filter((message) => message.includes("React"))).toEqual([]);
+  });
+
+  test("buttons wait until the page is ready, so no click is lost", async ({ page }) => {
+    // beforeEach has opened the page already.
+    await page.goto("about:blank");
+    const release = await holdScripts(page);
+    await page.goto(`${BASE}/uk/calendar`, { waitUntil: "commit" });
+    for (const name of ["Виконано", "Нове зобов'язання", "Переключити тему", "Сповіщення"]) {
+      await expect(page.getByRole("button", { name })).toBeDisabled();
+    }
+    await expect(page.getByRole("button", { name: "Вийти" })).toBeEnabled();
+
+    const pill = page.getByRole("button", { name: "Виконано" });
+    release();
+    await pill.click();
+    await expect(pill).toHaveClass(/bg-primary\/10/);
   });
 
   test("Clear filters appears only when filter active", async ({ page }) => {

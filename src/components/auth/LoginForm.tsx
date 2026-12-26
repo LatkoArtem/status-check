@@ -56,6 +56,7 @@ export function LoginForm({ demo = false }: { demo?: boolean }) {
               <button
                 key={role}
                 type="button"
+                disabled={!ready}
                 onClick={(e) => {
                   const form = e.currentTarget.form!;
                   field(form, "email").value = DEMO_ACCOUNTS[role];

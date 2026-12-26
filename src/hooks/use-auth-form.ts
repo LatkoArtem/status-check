@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-/** False until React has taken over the page: an earlier click would reload it. */
+/** False until React has taken over the page: an earlier click is lost or reloads it. */
 export const useHydrated = () =>
   useSyncExternalStore(
     () => () => undefined,

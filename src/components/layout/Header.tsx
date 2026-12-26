@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { LogOut, Menu } from "lucide-react";
+import { Controls } from "./Controls";
 import { ThemeToggle } from "./ThemeToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NotificationBell } from "~/components/notifications/NotificationBell";
@@ -17,13 +18,15 @@ export function Header() {
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-4">
       {/* Mobile hamburger */}
-      <button
-        onClick={toggleSidebar}
-        aria-label={t("layout.openMenu")}
-        className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground md:hidden"
-      >
-        <Menu className="h-4 w-4" />
-      </button>
+      <Controls>
+        <button
+          onClick={toggleSidebar}
+          aria-label={t("layout.openMenu")}
+          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground md:hidden"
+        >
+          <Menu className="h-4 w-4" />
+        </button>
+      </Controls>
 
       <div className="flex-1" />
 
@@ -41,9 +44,11 @@ export function Header() {
             )}
           </div>
         )}
-        <LanguageSwitcher />
-        <ThemeToggle />
-        <NotificationBell userId={user?.id} />
+        <Controls>
+          <LanguageSwitcher />
+          <ThemeToggle />
+          <NotificationBell userId={user?.id} />
+        </Controls>
         <div className="mx-2 h-4 w-px bg-border" />
         {/*
           Server-side signout: posts to /api/signout which clears cookies via
@@ -51,6 +56,7 @@ export function Header() {
           server is the only reliable way — client-side signOut() can leave
           stale auth cookies that the middleware then accepts as valid,
           causing /login to bounce right back to /calendar.
+          Outside <Controls>: it works before the page is ready.
         */}
         <form action={`/api/signout?locale=${locale}`} method="post">
           <button

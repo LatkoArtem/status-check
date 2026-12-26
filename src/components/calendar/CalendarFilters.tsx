@@ -33,11 +33,15 @@ export function CalendarFilters() {
     setCheckerIds,
     setStatuses,
     clearAll,
-    hasActiveFilters,
   } = useFiltersStore();
 
   const { data: projects } = api.project.list.useQuery();
   const { data: users } = api.user.listAll.useQuery();
+
+  // Counted from the values above. The first render in the browser must match the
+  // page from the server, and only these values wait for the saved filters.
+  const hasActiveFilters =
+    projectIds.length > 0 || checkerIds.length > 0 || statuses.length > 0;
 
   const selectedProjectId = projectIds[0] ?? "";
   const selectedCheckerId = checkerIds[0] ?? "";
@@ -98,7 +102,7 @@ export function CalendarFilters() {
         ))}
       </div>
 
-      {hasActiveFilters() && (
+      {hasActiveFilters && (
         <button
           onClick={clearAll}
           className="flex h-7 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:text-foreground"

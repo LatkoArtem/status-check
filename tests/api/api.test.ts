@@ -68,8 +68,12 @@ describe("permissions", () => {
       member.user.updateRole({ userId: PEOPLE.author, role: "admin" }),
       forbidden,
     );
-    const project = await as("admin").project.create({ name: "New" });
-    assert.equal(project!.name, "New");
+    const { id } = (await as("admin").project.create({ name: "New" }))!;
+    await assert.rejects(member.project.update({ id, name: "Mine now" }), forbidden);
+    await assert.rejects(member.project.delete({ id }), forbidden);
+    assert.equal((await as("admin").project.update({ id, name: "Edited" })).name, "Edited");
+    await as("admin").project.delete({ id });
+    assert.deepEqual(await member.project.list(), []);
   });
 
   test("a member cannot become an admin through the Supabase REST API", async () => {
@@ -234,15 +238,28 @@ describe("reminder a day before the deadline", () => {
   test("goes out once, for open commitments due within 24 hours", async () => {
     await create({ title: "soon", deadline: hoursFromNow(20), responsibleCheckerId: PEOPLE.checker });
     await create({ title: "later", deadline: hoursFromNow(30), responsibleCheckerId: PEOPLE.checker });
-    const closed = (await create({ title: "closed", deadline: hoursFromNow(20) }))!;
+    const closed = (await create({ title: "closed", deadline: hoursFromNow(20), responsibleCheckerId: PEOPLE.checker }))!;
     await as("author").commitment.updateStatus({ id: closed.id, status: "done" });
-    await waitForEmails(2);
+    await waitForEmails(4); // three assignments and one new status
 
     assert.deepEqual((await call("test-service-key")).body, { sent: 1 });
     assert.deepEqual((await call("test-service-key")).body, { sent: 0 });
+    await waitForEmails(5);
+    assert.match(emails[4]!.subject, /soon/);
+    assert.match(emails[4]!.html, /о \d\d:\d\d GMT\+[23]</);
+  });
+
+  test("comes once per deadline, however late the hourly job starts", async () => {
+    const { id } = (await create({ deadline: hoursFromNow(0.5), responsibleCheckerId: PEOPLE.checker }))!;
+    assert.deepEqual((await call("test-service-key")).body, { sent: 1 });
+    await pg.exec(`UPDATE notifications SET created_at = now() - interval '23 hours 1 second'
+                   WHERE type = 'deadline_approaching'`);
+    assert.deepEqual((await call("test-service-key")).body, { sent: 0 });
+
+    // The new deadline is more than a day after that reminder.
+    await as("author").commitment.update({ id, deadline: hoursFromNow(2) });
+    assert.deepEqual((await call("test-service-key")).body, { sent: 1 });
     await waitForEmails(3);
-    assert.match(emails[2]!.subject, /soon/);
-    assert.match(emails[2]!.html, /о \d\d:\d\d GMT\+[23]</);
   });
 });
 

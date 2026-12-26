@@ -43,7 +43,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       disabled={pending}
       aria-label={`${t("switchLanguage")}: ${next.toUpperCase()}`}
       className={cn(
-        "flex h-8 items-center rounded-md px-2 text-xs font-medium uppercase tracking-wide text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50",
+        "flex h-8 items-center rounded-md px-2 text-xs font-medium uppercase tracking-wide text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+        pending && "opacity-50",
         className,
       )}
     >
