@@ -57,6 +57,8 @@ describe("permissions", () => {
     assert.equal(await statusOf(id), "done");
     await as("admin").commitment.update({ id, title: "Edited by an admin" });
     await as("admin").commitment.delete({ id });
+    const own = (await create())!;
+    await as("author").commitment.delete({ id: own.id });
     assert.deepEqual(await as("author").commitment.list(), []);
   });
 
@@ -235,18 +237,26 @@ describe("reminder a day before the deadline", () => {
     assert.equal((await call("wrong")).status, 401);
   });
 
-  test("goes out once, for open commitments due within 24 hours", async () => {
-    await create({ title: "soon", deadline: hoursFromNow(20), responsibleCheckerId: PEOPLE.checker });
-    await create({ title: "later", deadline: hoursFromNow(30), responsibleCheckerId: PEOPLE.checker });
-    const closed = (await create({ title: "closed", deadline: hoursFromNow(20), responsibleCheckerId: PEOPLE.checker }))!;
+  test("goes out once to the executor and the checker of what is open and due within 24 hours", async () => {
+    const people = { responsibleExecutorId: PEOPLE.executor, responsibleCheckerId: PEOPLE.checker };
+    await create({ title: "soon", deadline: hoursFromNow(20), ...people });
+    await create({ title: "later", deadline: hoursFromNow(30), ...people });
+    const closed = (await create({ title: "closed", deadline: hoursFromNow(20), ...people }))!;
     await as("author").commitment.updateStatus({ id: closed.id, status: "done" });
-    await waitForEmails(4); // three assignments and one new status
+    const missed = (await create({ title: "missed", ...people }))!;
+    // The job that marks it as expired has not run yet.
+    await pg.query("UPDATE commitments SET deadline = now() - interval '1 minute' WHERE id = $1", [missed.id]);
+    await waitForEmails(10); // two for each assignment and two about the new status
+    emails.length = 0;
 
-    assert.deepEqual((await call("test-service-key")).body, { sent: 1 });
+    assert.deepEqual((await call("test-service-key")).body, { sent: 2 });
     assert.deepEqual((await call("test-service-key")).body, { sent: 0 });
-    await waitForEmails(5);
-    assert.match(emails[4]!.subject, /soon/);
-    assert.match(emails[4]!.html, /о \d\d:\d\d GMT\+[23]</);
+    await waitForEmails(2);
+    assert.deepEqual(emails.map((e) => e.to).sort(), ["checker@test.example", "executor@test.example"]);
+    for (const email of emails) {
+      assert.match(email.subject, /soon/);
+      assert.match(email.html, /о \d\d:\d\d GMT\+[23]</);
+    }
   });
 
   test("comes once per deadline, however late the hourly job starts", async () => {
