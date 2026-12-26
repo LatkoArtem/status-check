@@ -3,20 +3,23 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "~/i18n/navigation";
+import { field, useHydrated } from "~/hooks/use-auth-form";
 import { createClient } from "~/lib/supabase/client";
 
 export function RegisterForm() {
   const t = useTranslations("auth");
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const ready = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const name = field(form, "name").value;
+    const email = field(form, "email").value;
+    const password = field(form, "password").value;
+    const confirmPassword = field(form, "confirmPassword").value;
     setError(null);
 
     if (password !== confirmPassword) {
@@ -92,8 +95,6 @@ export function RegisterForm() {
         <input
           id="name"
           type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
           required
           autoComplete="name"
           placeholder="Іван Петренко"
@@ -111,8 +112,6 @@ export function RegisterForm() {
         <input
           id="email"
           type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
           required
           autoComplete="email"
           placeholder="you@example.com"
@@ -130,8 +129,6 @@ export function RegisterForm() {
         <input
           id="password"
           type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
           required
           autoComplete="new-password"
           placeholder="••••••••"
@@ -149,8 +146,6 @@ export function RegisterForm() {
         <input
           id="confirmPassword"
           type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
           required
           autoComplete="new-password"
           placeholder="••••••••"
@@ -160,7 +155,7 @@ export function RegisterForm() {
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={!ready || loading}
         aria-busy={loading}
         className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >

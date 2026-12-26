@@ -71,6 +71,23 @@ test.describe("Auth — public pages", () => {
     await expect(page).toHaveURL(/\/uk\/(login|calendar)/, { timeout: 10_000 });
   });
 
+  test("text typed before the page is ready is kept", async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/_next/static/**/*.js", async (route) => {
+      await held;
+      await route.continue();
+    });
+    const { admin } = readUsers();
+    await page.goto(`${BASE}/uk/login`, { waitUntil: "commit" });
+    await page.fill("#email", admin.email);
+    await page.fill("#password", admin.password);
+    await expect(page.locator("button[type='submit']")).toBeDisabled();
+    release();
+    await page.click("button[type='submit']");
+    await expect(page).toHaveURL(/\/uk\/calendar/, { timeout: 30_000 });
+  });
+
   test("auth page redirects authenticated user to calendar", async ({ browser }) => {
     const { admin } = readUsers();
     const ctx = await browser.newContext();

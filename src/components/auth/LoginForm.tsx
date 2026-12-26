@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "~/i18n/navigation";
+import { field, useHydrated } from "~/hooks/use-auth-form";
 import { createClient } from "~/lib/supabase/client";
 
 // Public accounts from supabase/seed.sql. They exist only where that file was
@@ -16,13 +17,15 @@ const DEMO_ACCOUNTS = {
 export function LoginForm({ demo = false }: { demo?: boolean }) {
   const t = useTranslations("auth");
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const ready = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const email = field(form, "email").value;
+    const password = field(form, "password").value;
     setError(null);
     setLoading(true);
 
@@ -53,9 +56,10 @@ export function LoginForm({ demo = false }: { demo?: boolean }) {
               <button
                 key={role}
                 type="button"
-                onClick={() => {
-                  setEmail(DEMO_ACCOUNTS[role]);
-                  setPassword(DEMO_PASSWORD);
+                onClick={(e) => {
+                  const form = e.currentTarget.form!;
+                  field(form, "email").value = DEMO_ACCOUNTS[role];
+                  field(form, "password").value = DEMO_PASSWORD;
                 }}
                 className="flex-1 rounded-md border border-border bg-card px-3 py-1.5 text-foreground hover:bg-accent"
               >
@@ -86,8 +90,6 @@ export function LoginForm({ demo = false }: { demo?: boolean }) {
         <input
           id="email"
           type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
           required
           autoComplete="email"
           placeholder="you@example.com"
@@ -105,8 +107,6 @@ export function LoginForm({ demo = false }: { demo?: boolean }) {
         <input
           id="password"
           type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
           required
           autoComplete="current-password"
           placeholder="••••••••"
@@ -116,7 +116,7 @@ export function LoginForm({ demo = false }: { demo?: boolean }) {
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={!ready || loading}
         aria-busy={loading}
         className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >

@@ -82,6 +82,8 @@ test.describe("i18n — locale switch", () => {
 test.describe("Theme toggle", () => {
   test("toggling theme flips html.dark class", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
+    // The calendar appears only when the page is ready to react to clicks.
+    await page.locator(".fc").waitFor();
     const html = page.locator("html");
     const initial = await html.getAttribute("class");
     await page.click("button[aria-label='Переключити тему'], button[aria-label='Toggle theme']");
