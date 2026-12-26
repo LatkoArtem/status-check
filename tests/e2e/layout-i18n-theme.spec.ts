@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE } from "./helpers";
+import { BASE, holdFirstAnswer } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
@@ -20,6 +20,21 @@ test.describe("Layout — sidebar + header", () => {
     await expect(
       page.locator("button[aria-label='Вийти'], button[aria-label='Sign out']"),
     ).toBeVisible();
+  });
+
+  test("header buttons stay in place when the user name loads", async ({ page }) => {
+    // beforeEach has opened the page already, and its requests must not count.
+    await page.goto("about:blank");
+    const release = await holdFirstAnswer(page, "user.me");
+    await page.goto(`${BASE}/uk/calendar`);
+    await page.locator(".fc").waitFor();
+    const name = page.locator("header").getByText("Адміністратор");
+    const button = page.locator("header button:has-text('EN')");
+    await expect(name).toHaveCount(0);
+    const before = await button.boundingBox();
+    release();
+    await expect(name).toBeVisible();
+    expect(await button.boundingBox()).toEqual(before);
   });
 
   test("navigating to commitments updates active nav", async ({ page }) => {
@@ -61,6 +76,8 @@ test.describe("Layout — mobile sidebar", () => {
 test.describe("i18n — locale switch", () => {
   test("switching locale changes URL and text", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
+    // The calendar appears only when the page is ready to react to clicks.
+    await page.locator(".fc").waitFor();
     await expect(page.locator("h1")).toContainText("Календар");
     await page.click("button:has-text('EN')");
     await expect(page).toHaveURL(/\/en\/calendar/, { timeout: 10_000 });

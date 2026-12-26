@@ -28,12 +28,9 @@ export function Header() {
       <div className="flex-1" />
 
       <div className="flex items-center gap-1">
-        <LanguageSwitcher />
-        <ThemeToggle />
-        <NotificationBell userId={user?.id} />
-        <div className="mx-2 h-4 w-px bg-border" />
+        {/* Left of the buttons: it loads later and must not move them. */}
         {user && (
-          <div className="hidden max-w-[140px] flex-col items-end leading-tight sm:flex">
+          <div className="mr-2 hidden max-w-[140px] flex-col items-end leading-tight sm:flex">
             <span className="truncate text-sm text-muted-foreground">
               {user.name}
             </span>
@@ -44,6 +41,10 @@ export function Header() {
             )}
           </div>
         )}
+        <LanguageSwitcher />
+        <ThemeToggle />
+        <NotificationBell userId={user?.id} />
+        <div className="mx-2 h-4 w-px bg-border" />
         {/*
           Server-side signout: posts to /api/signout which clears cookies via
           @supabase/ssr and returns a 303 redirect to /login. Doing it on the
