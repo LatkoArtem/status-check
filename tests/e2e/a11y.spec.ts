@@ -22,10 +22,14 @@ function severeViolations(results: { violations: Array<{ impact?: string | null;
   );
 }
 
+/** The button is half transparent until the page is ready, then it fades in. */
+const expectButtonReady = (page: import("@playwright/test").Page) =>
+  expect(page.locator("button[type='submit']")).toHaveCSS("opacity", "1");
+
 test.describe("a11y — public pages", () => {
   test("login (uk)", async ({ page }) => {
     await page.goto(`${BASE}/uk/login`);
-    await expect(page.locator("button[type='submit']")).toBeEnabled();
+    await expectButtonReady(page);
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("login uk severe:", JSON.stringify(severe, null, 2));
@@ -34,7 +38,7 @@ test.describe("a11y — public pages", () => {
 
   test("login (en)", async ({ page }) => {
     await page.goto(`${BASE}/en/login`);
-    await expect(page.locator("button[type='submit']")).toBeEnabled();
+    await expectButtonReady(page);
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("login en severe:", JSON.stringify(severe, null, 2));
@@ -43,7 +47,7 @@ test.describe("a11y — public pages", () => {
 
   test("register (uk)", async ({ page }) => {
     await page.goto(`${BASE}/uk/register`);
-    await expect(page.locator("button[type='submit']")).toBeEnabled();
+    await expectButtonReady(page);
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("register uk severe:", JSON.stringify(severe, null, 2));
