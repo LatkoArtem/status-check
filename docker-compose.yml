@@ -81,12 +81,12 @@ services:
       - "127.0.0.1:${API_PORT:-54321}:8000"
     environment:
       KONG_DATABASE: "off"
-      KONG_DECLARATIVE_CONFIG: /home/kong/kong.yml
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
       KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth
       KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
       KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
     volumes:
-      - ./docker/kong.yml:/home/kong/kong.yml:ro
+      - ./docker/kong.yml:/etc/kong/kong.yml:ro
 
   # Runs once: tables, permissions, scheduled jobs and demo data
   migrate:
