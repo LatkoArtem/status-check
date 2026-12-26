@@ -1,4 +1,5 @@
 import { type Page, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -34,6 +35,18 @@ export function writeUsers(users: PersistedUsers) {
   fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
 }
 
+/**
+ * Runs SQL in the database of the running docker-compose.yml. If the stack was
+ * started with `docker compose -p <name>`, set COMPOSE_PROJECT_NAME=<name>.
+ */
+export function psql(sql: string): string {
+  return execFileSync(
+    "docker",
+    ["compose", "exec", "-T", "db", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-tAc", sql],
+    { encoding: "utf8" },
+  ).trim();
+}
+
 export function uniqueEmail(prefix: string) {
   return `${prefix}.${Date.now()}.${Math.floor(Math.random() * 1e6)}@playwright.test`;
 }
@@ -57,7 +70,7 @@ export async function register(
   await page.fill("input#password", user.password);
   await page.fill("input#confirmPassword", user.password);
   await Promise.all([
-    page.waitForURL(new RegExp(`/${locale}/calendar`), { timeout: 30_000 }),
+    page.waitForURL(new RegExp(`/${locale}/calendar`)),
     page.click("button[type='submit']"),
   ]);
   await expect(page).toHaveURL(new RegExp(`/${locale}/calendar`));
@@ -73,14 +86,14 @@ export async function login(
   await page.fill("input[type='email']", email);
   await page.fill("input[type='password']", password);
   await Promise.all([
-    page.waitForURL(new RegExp(`/${locale}/calendar`), { timeout: 30_000 }),
+    page.waitForURL(new RegExp(`/${locale}/calendar`)),
     page.click("button[type='submit']"),
   ]);
 }
 
 export async function logout(page: Page) {
   await page.click("button[aria-label='Вийти'], button[aria-label='Sign out'], button[aria-label='Log out']");
-  await page.waitForURL(/\/(uk|en)\/login/, { timeout: 10_000 });
+  await page.waitForURL(/\/(uk|en)\/login/);
 }
 
 export async function ensureLoggedIn(
@@ -92,4 +105,31 @@ export async function ensureLoggedIn(
   if (!/\/(uk|en)\/(calendar|commitments|settings)/.test(url)) {
     await login(page, email, password);
   }
+}
+
+/** Holds back the first answer that contains `procedure` until release() is called. */
+export async function holdFirstAnswer(page: Page, procedure: string) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let first = true;
+  await page.route(`**/api/trpc/**${procedure}**`, async (route) => {
+    if (!first) return route.continue();
+    first = false;
+    const response = await route.fetch();
+    await held;
+    // The page may have dropped this request by now.
+    await route.fulfill({ response }).catch(() => undefined);
+  });
+  return release;
+}
+
+/** Holds back the scripts of the page, as a slow connection does, until release() is called. */
+export async function holdScripts(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  return release;
 }

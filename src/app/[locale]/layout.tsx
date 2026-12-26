@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "~/components/theme-provider";
@@ -10,16 +10,12 @@ import "~/app/globals.css";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  await params;
+export async function generateMetadata() {
+  const t = await getTranslations("common");
   // Pages can override `title` via their own metadata; this is the fallback.
   return {
     title: { default: "Status Check", template: "%s — Status Check" },
-    description: "Дедлайн-трекер з календарем і командою.",
+    description: t("appDescription"),
   };
 }
 

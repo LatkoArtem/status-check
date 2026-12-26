@@ -119,7 +119,7 @@ function UsersSection({ currentUserId }: { currentUserId: string }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border bg-muted/40">
@@ -226,7 +226,12 @@ const PROJECT_DESCRIPTION_MAX = 500;
 
 function ProjectsSection() {
   const t = useTranslations();
-  const { data: projects, refetch } = api.project.list.useQuery();
+  const { data: projects } = api.project.list.useQuery();
+  const utils = api.useUtils();
+  // On a slow connection the first list request can still be on its way. It left
+  // before the change, and React Query would reuse its answer, so drop it.
+  const refresh = () =>
+    void utils.project.list.cancel().then(() => utils.project.list.invalidate());
   const toast = useToast();
   const [modal, setModal] = useState<
     | { isOpen: false }
@@ -237,17 +242,17 @@ function ProjectsSection() {
   >(null);
 
   const createProject = api.project.create.useMutation({
-    onSuccess: () => { toast.success(t("project.created")); void refetch(); closeModal(); },
+    onSuccess: () => { toast.success(t("project.created")); refresh(); closeModal(); },
     onError: () => toast.error(t("errors.generic")),
   });
 
   const updateProject = api.project.update.useMutation({
-    onSuccess: () => { toast.success(t("project.updated")); void refetch(); closeModal(); },
+    onSuccess: () => { toast.success(t("project.updated")); refresh(); closeModal(); },
     onError: () => toast.error(t("errors.generic")),
   });
 
   const deleteProject = api.project.delete.useMutation({
-    onSuccess: () => { toast.success(t("project.deleted")); void refetch(); },
+    onSuccess: () => { toast.success(t("project.deleted")); refresh(); },
     onError: () => toast.error(t("errors.generic")),
   });
 

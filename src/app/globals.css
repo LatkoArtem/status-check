@@ -229,6 +229,12 @@ input[type="color"] {
 }
 
 /* Toolbar title */
+/* On a phone the three groups of buttons do not fit in one row. */
+.fc .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .fc .fc-toolbar-title {
   font-size: 1rem;
   font-weight: 600;
@@ -290,6 +296,33 @@ input[type="color"] {
 }
 .fc .fc-event .fc-event-main {
   color: inherit;
+}
+
+/* Month view. A cell is too narrow for a whole title, so the title goes on to
+   the next lines. A phone has room for the time only. */
+@media (min-width: 768px) {
+  .fc .fc-daygrid-dot-event {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .fc .fc-daygrid-dot-event > * {
+    display: inline-block;
+    margin: 0 4px 0 0;
+  }
+  .fc .fc-daygrid-dot-event > .fc-event-title {
+    display: inline;
+  }
+}
+@media (max-width: 767px) {
+  .fc .fc-daygrid-dot-event {
+    padding: 0;
+  }
+  .fc .fc-daygrid-dot-event > * {
+    margin: 0 2px 0 0;
+  }
 }
 
 /* "+more" link */

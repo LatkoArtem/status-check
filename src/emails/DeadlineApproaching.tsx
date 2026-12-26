@@ -9,8 +9,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
-import { format } from "date-fns";
-import { uk } from "date-fns/locale";
+import { formatDeadline } from "./format-deadline";
 
 interface DeadlineApproachingEmailProps {
   recipientName: string;
@@ -25,33 +24,29 @@ export function DeadlineApproachingEmail({
   deadline,
   authorName,
 }: DeadlineApproachingEmailProps) {
-  const deadlineStr = format(new Date(deadline), "dd MMMM yyyy, HH:mm", {
-    locale: uk,
-  });
-
   return (
     <Html lang="uk">
       <Head />
-      <Preview>⚠️ Дедлайн завтра: {commitmentTitle}</Preview>
+      <Preview>⚠️ Дедлайн менш ніж за 24 години: {commitmentTitle}</Preview>
       <Body style={body}>
         <Container style={container}>
           <Heading style={h1}>Status Check</Heading>
           <Hr style={hr} />
           <Text style={greeting}>Привіт, {recipientName}!</Text>
           <Text style={paragraph}>
-            Нагадуємо: до дедлайну зобов'язання залишилось менше{" "}
+            Нагадуємо: до дедлайну зобов’язання залишилось менше{" "}
             <strong>24 годин</strong>.
           </Text>
           <Section style={commitmentBox}>
             <Text style={commitmentTitleStyle}>{commitmentTitle}</Text>
-            <Text style={deadlineText}>📅 Дедлайн: {deadlineStr}</Text>
+            <Text style={deadlineText}>📅 Дедлайн: {formatDeadline(deadline)}</Text>
             <Text style={authorText}>Автор: {authorName}</Text>
           </Section>
           <Text style={paragraph}>
             Будь ласка, перевірте статус виконання та оновіть його в системі.
           </Text>
           <Hr style={hr} />
-          <Text style={footer}>Status Check — система контролю зобов'язань</Text>
+          <Text style={footer}>Status Check — система контролю зобов’язань</Text>
         </Container>
       </Body>
     </Html>

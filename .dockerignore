@@ -8,4 +8,11 @@ supabase/.branches
 supabase/.temp
 CLAUDE.md
 README.md
+.github
+.omc
+assets
+tests
+playwright
+playwright-report
+test-results
 docker

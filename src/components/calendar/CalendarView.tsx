@@ -79,8 +79,8 @@ export function CalendarView() {
       const rect = popover.getBoundingClientRect();
       let left = parseFloat(popover.style.left || "0");
       let top = parseFloat(popover.style.top || "0");
-      let newRight = rect.right;
-      let newBottom = rect.bottom;
+      const newRight = rect.right;
+      const newBottom = rect.bottom;
       let newLeft = rect.left;
       let newTop = rect.top;
 
@@ -165,16 +165,17 @@ export function CalendarView() {
   );
 
   // Refresh the lookup map whenever the list updates.
-  if (commitments) {
-    const map = new Map<string, Date>();
-    for (const c of commitments) map.set(c.id, new Date(c.deadline));
-    commitmentMapRef.current = map;
-  }
+  useEffect(() => {
+    commitmentMapRef.current = new Map(
+      commitments?.map((c) => [c.id, new Date(c.deadline)]),
+    );
+  }, [commitments]);
 
+  const utils = api.useUtils();
   const updateDeadline = api.commitment.update.useMutation({
     onSuccess: () => {
       toast.success(t("commitment.updated"));
-      void refetch();
+      void utils.commitment.invalidate();
     },
     onError: () => toast.error(t("errors.generic")),
   });
@@ -243,7 +244,6 @@ export function CalendarView() {
       });
     },
     // composeNewDeadline only reads from a ref, no deps needed
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 

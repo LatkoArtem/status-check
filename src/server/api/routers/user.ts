@@ -20,13 +20,15 @@ export const userRouter = createTRPCRouter({
 
   list: adminProcedure.query(async () => {
     return db.query.profiles.findMany({
-      orderBy: (p, { asc }) => asc(p.name),
+      // Two people can have the same name, and the order must not jump.
+      orderBy: (p, { asc }) => [asc(p.name), asc(p.email)],
     });
   }),
 
   listAll: protectedProcedure.query(async () => {
     return db.query.profiles.findMany({
-      orderBy: (p, { asc }) => asc(p.name),
+      // Two people can have the same name, and the order must not jump.
+      orderBy: (p, { asc }) => [asc(p.name), asc(p.email)],
       columns: { id: true, name: true, email: true, avatarUrl: true },
     });
   }),

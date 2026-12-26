@@ -1,24 +1,22 @@
-# ── Status Check — Docker Compose ────────────────────────────────────────────
+# Status Check on one computer: database, sign-in, gateway and the app.
 #
-# Запуск:
-#   docker compose up --build
+#   docker compose up --build        then open http://localhost:3000/en
 #
-# Додаток буде доступний на http://localhost:3000
+# FOR LOCAL USE ONLY. The keys and passwords below are the public demo values
+# from the Supabase documentation: anyone can read them, so every port listens on
+# 127.0.0.1. For a server, use your own Supabase project and .env.example.
 #
-# Seed-дані (після реєстрації першого користувача):
-#   DATABASE_URL=postgresql://postgres:postgres@localhost:54322/postgres pnpm db:seed
-#
-# Змінні за замовчуванням розраховані на локальну розробку.
-# Для кастомних значень створіть .env поруч із цим файлом.
+# To change a port, a password or to switch the demo data off, put the variable
+# into a file named .env next to this one, for example APP_PORT=3100.
 
 services:
 
-  # ── PostgreSQL (Supabase flavour: pg_cron, auth schema) ──────────────────
+  # PostgreSQL in the Supabase build: pg_cron, pg_net and the auth schema
   db:
     image: supabase/postgres:15.8.1.060
     restart: unless-stopped
     ports:
-      - "54322:5432"
+      - "127.0.0.1:${DB_PORT:-54322}:5432"
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: postgres
@@ -27,14 +25,16 @@ services:
       - db-data:/var/lib/postgresql/data
       - ./docker/init-auth-password.sql:/docker-entrypoint-initdb.d/zz-auth-password.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      # -h 127.0.0.1: during the first setup the server answers on its socket
+      # only, and GoTrue would connect too early and stop.
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
       interval: 5s
       timeout: 5s
       retries: 20
 
-  # ── GoTrue (Supabase Auth) ────────────────────────────────────────────────
+  # GoTrue, the sign-in service of Supabase
   auth:
-    image: public.ecr.aws/supabase/gotrue:v2.157.0
+    image: supabase/gotrue:v2.157.0
     restart: unless-stopped
     depends_on:
       db:
@@ -42,10 +42,10 @@ services:
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: 9999
-      API_EXTERNAL_URL: http://localhost:54321
+      API_EXTERNAL_URL: http://localhost:${API_PORT:-54321}
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: "postgres://supabase_auth_admin:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres"
-      GOTRUE_SITE_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      GOTRUE_SITE_URL: http://localhost:${APP_PORT:-3000}
       GOTRUE_URI_ALLOW_LIST: ""
       GOTRUE_DISABLE_SIGNUP: "false"
       GOTRUE_JWT_ADMIN_ROLES: service_role
@@ -70,7 +70,7 @@ services:
       timeout: 5s
       retries: 20
 
-  # ── Kong (API gateway: routes /auth/v1/* → GoTrue) ───────────────────────
+  # Kong, the gateway: /auth/v1/* goes to GoTrue
   kong:
     image: kong:2.8.1
     restart: unless-stopped
@@ -78,17 +78,17 @@ services:
       auth:
         condition: service_started
     ports:
-      - "54321:8000"
+      - "127.0.0.1:${API_PORT:-54321}:8000"
     environment:
       KONG_DATABASE: "off"
-      KONG_DECLARATIVE_CONFIG: /home/kong/kong.yml
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
       KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth
       KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
       KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
     volumes:
-      - ./docker/kong.yml:/home/kong/kong.yml:ro
+      - ./docker/kong.yml:/etc/kong/kong.yml:ro
 
-  # ── Migration (one-shot: applies SQL schema after auth is ready) ──────────
+  # Runs once: tables, permissions, scheduled jobs and demo data
   migrate:
     image: postgres:15-alpine
     depends_on:
@@ -96,28 +96,24 @@ services:
         condition: service_healthy
     environment:
       PGHOST: db
-      PGPORT: 5432
       PGUSER: postgres
       PGPASSWORD: ${POSTGRES_PASSWORD:-postgres}
       PGDATABASE: postgres
+      DEMO_DATA: ${DEMO_DATA-1}
+      SERVICE_ROLE_KEY: &service-role-key ${SERVICE_ROLE_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU}
     volumes:
-      - ./supabase/migrations/20260101000000_initial_schema.sql:/migration.sql:ro
-    command: >
-      sh -c "
-        psql -c \"DO \\\$\\\$ BEGIN IF NOT EXISTS (SELECT FROM pg_publication WHERE pubname='supabase_realtime') THEN CREATE PUBLICATION supabase_realtime; END IF; END \\\$\\\$;\" &&
-        psql -f /migration.sql
-      "
+      - ./supabase:/supabase:ro
+      - ./docker/migrate.sh:/migrate.sh:ro
+    command: ["sh", "/migrate.sh"]
 
-    restart: on-failure
-
-  # ── Next.js App ───────────────────────────────────────────────────────────
+  # The Next.js app
   app:
     build:
       context: .
       args:
-        NEXT_PUBLIC_SUPABASE_URL: http://localhost:3000
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRFA0NiK7W9oraprfDjFwSidfp3_3liMkJwgDtgCelw}
-        NEXT_PUBLIC_APP_URL: http://localhost:3000
+        # The browser calls the app itself, and the app passes /auth/v1/* on.
+        NEXT_PUBLIC_SUPABASE_URL: http://localhost:${APP_PORT:-3000}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: &anon-key ${ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0}
         SUPABASE_INTERNAL_URL: http://kong:8000
     restart: unless-stopped
     depends_on:
@@ -126,17 +122,17 @@ services:
       kong:
         condition: service_started
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     environment:
       NODE_ENV: production
-      # Internal URL для server-side запитів до GoTrue (з контейнера)
       SUPABASE_INTERNAL_URL: http://kong:8000
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRFA0NiK7W9oraprfDjFwSidfp3_3liMkJwgDtgCelw}
-      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hj04zWl196z2-SBc0}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: *anon-key
+      SUPABASE_SERVICE_ROLE_KEY: *service-role-key
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres
+      DEMO_DATA: ${DEMO_DATA-1}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Kyiv}
 
 volumes:
   db-data:

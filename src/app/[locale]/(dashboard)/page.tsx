@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 
-export default function DashboardRootPage({
+export default async function DashboardRootPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  void params;
-  redirect("calendar");
+  const { locale } = await params;
+  redirect(`/${locale}/calendar`);
 }
