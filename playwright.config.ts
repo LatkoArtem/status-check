@@ -22,15 +22,16 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // Generous, for a busy computer: these tests check behaviour, not speed.
+  timeout: 180_000,
+  expect: { timeout: 20_000 },
   use: {
     baseURL: BASE_URL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
-    actionTimeout: 15_000,
-    navigationTimeout: 30_000,
+    actionTimeout: 30_000,
+    navigationTimeout: 60_000,
   },
   projects: [
     // ---------- Setup ---------------------------------------------------

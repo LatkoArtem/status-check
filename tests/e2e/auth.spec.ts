@@ -32,7 +32,7 @@ test.describe("Auth — public pages", () => {
     await page.fill("input#email", "nonexistent.user@example.com");
     await page.fill("input#password", "wrongpassword123!");
     await page.click("button[type='submit']");
-    await expect(page.locator("text=Невірна пошта або пароль")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("text=Невірна пошта або пароль")).toBeVisible();
   });
 
   test("login: wrong credentials show error (en)", async ({ page }) => {
@@ -40,7 +40,7 @@ test.describe("Auth — public pages", () => {
     await page.fill("input#email", "nonexistent.user@example.com");
     await page.fill("input#password", "wrongpassword123!");
     await page.click("button[type='submit']");
-    await expect(page.locator("text=Invalid email or password")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("text=Invalid email or password")).toBeVisible();
   });
 
   test("register: passwords-mismatch validation", async ({ page }) => {
@@ -65,7 +65,7 @@ test.describe("Auth — public pages", () => {
 
   test("protected route redirects unauth user to login", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
-    await expect(page).toHaveURL(/\/uk\/login/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/\/uk\/login/);
   });
 
   for (const [locale, language] of [["uk-UA", "uk"], ["en-US", "en"]] as const) {
@@ -80,7 +80,7 @@ test.describe("Auth — public pages", () => {
 
   test("/en leads to the English sign-in page", async ({ page }) => {
     await page.goto(`${BASE}/en`);
-    await expect(page).toHaveURL(/\/en\/login/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/\/en\/login/);
   });
 
   test("text typed before the page is ready is kept", async ({ page }) => {
@@ -101,7 +101,7 @@ test.describe("Auth — public pages", () => {
     const page = await ctx.newPage();
     await login(page, admin.email, admin.password);
     await page.goto(`${BASE}/uk/login`);
-    await expect(page).toHaveURL(/\/uk\/calendar/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/\/uk\/calendar/);
     await ctx.close();
   });
 });
@@ -138,7 +138,7 @@ test.describe("Auth — logout", () => {
     await page.click(
       "button[aria-label='Вийти'], button[aria-label='Sign out']",
     );
-    await expect(page).toHaveURL(/\/uk\/login/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/uk\/login/);
     await ctx.close();
   });
 });

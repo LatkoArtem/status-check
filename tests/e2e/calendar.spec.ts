@@ -10,7 +10,7 @@ test.describe("Calendar page", () => {
   });
 
   test("FullCalendar renders with toolbar", async ({ page }) => {
-    await expect(page.locator(".fc")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".fc")).toBeVisible();
     await expect(page.locator(".fc-prev-button")).toBeVisible();
     await expect(page.locator(".fc-next-button")).toBeVisible();
   });
@@ -80,7 +80,7 @@ test.describe("Calendar page", () => {
 
   test("New-commitment button opens modal with form", async ({ page }) => {
     await page.click("button:has-text('Нове зобов\\'язання')");
-    await expect(page.locator("input[type='datetime-local']")).toBeVisible({ timeout: 5000 });
+    await expect(page.locator("input[type='datetime-local']")).toBeVisible();
     await expect(page.locator("text=Скасувати")).toBeVisible();
     await expect(page.locator("text=Зберегти")).toBeVisible();
   });
@@ -96,14 +96,14 @@ test.describe("Calendar page", () => {
     const deadline = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T18:30`;
     await page.fill("input[type='datetime-local']", deadline);
     await page.click("button[type='submit']:has-text('Зберегти')");
-    await expect(page.locator("text=Зобов'язання створено")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=Зобов'язання створено")).toBeVisible();
 
     // Switch to list view — events on a busy day in month view get folded
     // behind a "+more" pill.
     await page.click(".fc-listWeek-button");
     await expect(
       page.locator(".fc-list-event").filter({ hasText: title }).first(),
-    ).toBeVisible({ timeout: 10_000 });
+    ).toBeVisible();
   });
 
   test("Click on event opens view modal with status change", async ({ page }) => {
@@ -118,19 +118,17 @@ test.describe("Calendar page", () => {
       `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T19:00`,
     );
     await page.click("button[type='submit']:has-text('Зберегти')");
-    await expect(page.locator("text=Зобов'язання створено")).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(page.locator("text=Зобов'язання створено")).toBeVisible();
 
     await page.click(".fc-listWeek-button");
-    await page.locator(".fc-list").waitFor({ timeout: 5_000 });
+    await page.locator(".fc-list").waitFor();
 
     await page
       .locator(".fc-list-event")
       .filter({ hasText: title })
       .first()
-      .click({ timeout: 10_000 });
-    await expect(page.locator("text=Змінити статус")).toBeVisible({ timeout: 5_000 });
+      .click();
+    await expect(page.locator("text=Змінити статус")).toBeVisible();
   });
 
   test("Validation: empty title shows error", async ({ page }) => {
@@ -147,6 +145,6 @@ test.describe("Calendar page", () => {
     await page.click("button:has-text('Нове зобов\\'язання')");
     await expect(page.locator("input[type='datetime-local']")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.locator("input[type='datetime-local']")).toBeHidden({ timeout: 3_000 });
+    await expect(page.locator("input[type='datetime-local']")).toBeHidden();
   });
 });

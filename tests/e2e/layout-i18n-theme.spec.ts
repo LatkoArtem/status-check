@@ -78,11 +78,11 @@ test.describe("i18n — locale switch", () => {
     await page.goto(`${BASE}/uk/calendar`);
     await expect(page.locator("h1")).toContainText("Календар");
     await page.click("button:has-text('EN')");
-    await expect(page).toHaveURL(/\/en\/calendar/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/\/en\/calendar/);
     await expect(page.locator("h1")).toContainText("Calendar");
     // Switch back
     await page.click("button:has-text('UK')");
-    await expect(page).toHaveURL(/\/uk\/calendar/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/\/uk\/calendar/);
     await expect(page.locator("h1")).toContainText("Календар");
   });
 
@@ -117,7 +117,7 @@ test.describe("Notifications bell", () => {
     const bell = page.locator("button[aria-label='Сповіщення'], button[aria-label='Notifications']");
     await expect(bell).toBeVisible();
     await bell.click();
-    await expect(page.locator("text=Сповіщення").first()).toBeVisible({ timeout: 3_000 });
+    await expect(page.locator("text=Сповіщення").first()).toBeVisible();
   });
 
   test("empty state renders when no notifications", async ({ page }) => {
@@ -126,6 +126,6 @@ test.describe("Notifications bell", () => {
     // Either notifications exist OR the empty state shows
     const noNotifs = page.locator("text=Немає сповіщень");
     const list = page.locator("button[aria-label='Сповіщення'] + div button").first();
-    await expect(noNotifs.or(list)).toBeVisible({ timeout: 5_000 });
+    await expect(noNotifs.or(list)).toBeVisible();
   });
 });

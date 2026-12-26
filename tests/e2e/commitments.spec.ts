@@ -18,7 +18,7 @@ test.describe("Commitments list page", () => {
     const pad = (n: number) => String(n).padStart(2, "0");
     await page.fill("input[type='datetime-local']", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T09:30`);
     await page.click("button[type='submit']:has-text('Зберегти')");
-    await expect(page.locator("text=Зобов'язання створено")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=Зобов'язання створено")).toBeVisible();
     await ctx.close();
   });
 
@@ -32,7 +32,7 @@ test.describe("Commitments list page", () => {
   });
 
   test("table shows our seeded commitment", async ({ page }) => {
-    await expect(page.locator(`text=${sharedTitle}`)).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator(`text=${sharedTitle}`)).toBeVisible();
   });
 
   test("a commitment opens from the keyboard", async ({ page }) => {
@@ -48,11 +48,11 @@ test.describe("Commitments list page", () => {
 
   test("clicking a row opens view modal", async ({ page }) => {
     await page.locator("tr").filter({ hasText: sharedTitle }).click();
-    await expect(page.locator("text=Змінити статус")).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator("text=Змінити статус")).toBeVisible();
   });
 
   test("filter pill restricts list", async ({ page }) => {
-    await expect(page.locator(`text=${sharedTitle}`)).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator(`text=${sharedTitle}`)).toBeVisible();
     // Toggle "Виконано" — our commitment is to_check so it should disappear
     await page.click("button:has-text('Виконано')");
     await expect(page.locator(`text=${sharedTitle}`)).toHaveCount(0);

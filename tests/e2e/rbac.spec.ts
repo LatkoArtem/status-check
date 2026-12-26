@@ -6,7 +6,7 @@ test.describe("RBAC — member restrictions", () => {
 
   test("member sees settings guard, not admin tabs", async ({ page }) => {
     await page.goto(`${BASE}/uk/settings`);
-    await expect(page.locator("text=Тільки для адміністраторів")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=Тільки для адміністраторів")).toBeVisible();
     await expect(page.locator("button:has-text('Користувачі')")).toHaveCount(0);
     await expect(page.locator("button:has-text('Проєкти')")).toHaveCount(0);
   });
@@ -21,7 +21,7 @@ test.describe("RBAC — member restrictions", () => {
     const pad = (n: number) => String(n).padStart(2, "0");
     await page.fill("input[type='datetime-local']", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T13:00`);
     await page.click("button[type='submit']:has-text('Зберегти')");
-    await expect(page.locator("text=Зобов'язання створено")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=Зобов'язання створено")).toBeVisible();
   });
 
   test("member sees Edit/Delete on their own commitment", async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe("RBAC — member restrictions", () => {
     const pad = (n: number) => String(n).padStart(2, "0");
     await page.fill("input[type='datetime-local']", `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T14:00`);
     await page.click("button[type='submit']:has-text('Зберегти')");
-    await expect(page.locator("text=Зобов'язання створено")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=Зобов'язання створено")).toBeVisible();
 
     // Open it
     await page.goto(`${BASE}/uk/commitments`);

@@ -70,7 +70,7 @@ export async function register(
   await page.fill("input#password", user.password);
   await page.fill("input#confirmPassword", user.password);
   await Promise.all([
-    page.waitForURL(new RegExp(`/${locale}/calendar`), { timeout: 30_000 }),
+    page.waitForURL(new RegExp(`/${locale}/calendar`)),
     page.click("button[type='submit']"),
   ]);
   await expect(page).toHaveURL(new RegExp(`/${locale}/calendar`));
@@ -86,14 +86,14 @@ export async function login(
   await page.fill("input[type='email']", email);
   await page.fill("input[type='password']", password);
   await Promise.all([
-    page.waitForURL(new RegExp(`/${locale}/calendar`), { timeout: 30_000 }),
+    page.waitForURL(new RegExp(`/${locale}/calendar`)),
     page.click("button[type='submit']"),
   ]);
 }
 
 export async function logout(page: Page) {
   await page.click("button[aria-label='Вийти'], button[aria-label='Sign out'], button[aria-label='Log out']");
-  await page.waitForURL(/\/(uk|en)\/login/, { timeout: 10_000 });
+  await page.waitForURL(/\/(uk|en)\/login/);
 }
 
 export async function ensureLoggedIn(
