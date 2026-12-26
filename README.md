@@ -115,6 +115,8 @@ pnpm exec playwright install
 pnpm test:e2e
 ```
 
+If you changed `APP_PORT`, put the address in front: `BASE_URL=http://localhost:3100 pnpm test:e2e`.
+
 GitHub Actions runs both sets together with the linter, the type check and the build.
 
 What was checked and how:
