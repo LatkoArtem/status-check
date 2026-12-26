@@ -127,7 +127,7 @@ If you changed `APP_PORT`, put the address in front: `BASE_URL=http://localhost:
 
 The browser tests leave their own people, projects and commitments in the demo data. To get the clean demo back, run `docker compose down -v` and start the app again.
 
-GitHub Actions runs both sets together with the linter, the type check and the build. [The run for this version](https://github.com/LatkoArtem/status-check/actions/runs/51892824909) passed 18 API tests and 306 browser checks: 61 tests in five combinations of browser and screen size, plus one that prepares the accounts.
+GitHub Actions runs both sets together with the linter, the type check and the build. [The run for this version](https://github.com/LatkoArtem/status-check/actions/runs/51895261509) passed 18 API tests and 306 browser checks: 61 tests in five combinations of browser and screen size, plus one that prepares the accounts.
 
 What was checked and how:
 
