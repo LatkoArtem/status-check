@@ -101,6 +101,7 @@ test.describe("Theme toggle", () => {
 test.describe("Notifications bell", () => {
   test("bell is visible and opens dropdown", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
+    await page.locator(".fc").waitFor();
     const bell = page.locator("button[aria-label='Сповіщення'], button[aria-label='Notifications']");
     await expect(bell).toBeVisible();
     await bell.click();
@@ -109,6 +110,7 @@ test.describe("Notifications bell", () => {
 
   test("empty state renders when no notifications", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
+    await page.locator(".fc").waitFor();
     await page.click("button[aria-label='Сповіщення'], button[aria-label='Notifications']");
     // Either notifications exist OR the empty state shows
     const noNotifs = page.locator("text=Немає сповіщень");

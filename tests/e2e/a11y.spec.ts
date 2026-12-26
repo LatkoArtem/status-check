@@ -25,6 +25,7 @@ function severeViolations(results: { violations: Array<{ impact?: string | null;
 test.describe("a11y — public pages", () => {
   test("login (uk)", async ({ page }) => {
     await page.goto(`${BASE}/uk/login`);
+    await expect(page.locator("button[type='submit']")).toBeEnabled();
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("login uk severe:", JSON.stringify(severe, null, 2));
@@ -33,6 +34,7 @@ test.describe("a11y — public pages", () => {
 
   test("login (en)", async ({ page }) => {
     await page.goto(`${BASE}/en/login`);
+    await expect(page.locator("button[type='submit']")).toBeEnabled();
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("login en severe:", JSON.stringify(severe, null, 2));
@@ -41,6 +43,7 @@ test.describe("a11y — public pages", () => {
 
   test("register (uk)", async ({ page }) => {
     await page.goto(`${BASE}/uk/register`);
+    await expect(page.locator("button[type='submit']")).toBeEnabled();
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("register uk severe:", JSON.stringify(severe, null, 2));

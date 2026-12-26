@@ -42,4 +42,6 @@ USER nextjs
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+# Node closes an idle connection after 5 seconds. A form sent at that moment is lost.
+ENV KEEP_ALIVE_TIMEOUT=65000
 CMD ["node", "server.js"]
