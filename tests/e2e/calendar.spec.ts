@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE, holdScripts } from "./helpers";
+import { BASE, holdFirstAnswer, holdScripts } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
@@ -52,6 +52,21 @@ test.describe("Calendar page", () => {
     release();
     await pill.click();
     await expect(pill).toHaveClass(/bg-primary\/10/);
+  });
+
+  test("filter buttons stay in place when the projects load", async ({ page }) => {
+    // beforeEach has opened the page already, and its requests must not count.
+    await page.goto("about:blank");
+    const release = await holdFirstAnswer(page, "project.list");
+    await page.goto(`${BASE}/uk/calendar`);
+    await page.locator(".fc").waitFor();
+    const projects = page.getByLabel("Фільтр за проєктом").locator("option");
+    const pill = page.getByRole("button", { name: "Виконано" });
+    await expect(projects).toHaveCount(1);
+    const before = await pill.boundingBox();
+    release();
+    await expect(projects).not.toHaveCount(1);
+    expect(await pill.boundingBox()).toEqual(before);
   });
 
   test("Clear filters appears only when filter active", async ({ page }) => {

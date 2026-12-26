@@ -56,11 +56,13 @@ export function CalendarFilters() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {/* The width of the lists is fixed: their options load later and must not
+          move the buttons next to them. */}
       <select
         value={selectedProjectId}
         onChange={(e) => setProjectIds(e.target.value ? [e.target.value] : [])}
         aria-label={t("filters.byProject")}
-        className="h-8 rounded-md border border-border bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+        className="h-8 w-40 rounded-md border border-border bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
       >
         <option value="">{t("filters.allProjects")}</option>
         {projects?.map((p) => (
@@ -74,7 +76,7 @@ export function CalendarFilters() {
         value={selectedCheckerId}
         onChange={(e) => setCheckerIds(e.target.value ? [e.target.value] : [])}
         aria-label={t("filters.byChecker")}
-        className="h-8 rounded-md border border-border bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+        className="h-8 w-40 rounded-md border border-border bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
       >
         <option value="">{t("filters.allCheckers")}</option>
         {users?.map((u) => (
