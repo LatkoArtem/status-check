@@ -89,7 +89,10 @@ export default function CommitmentsPage() {
                   className="cursor-pointer border-b border-border/50 transition-colors last:border-0 hover:bg-muted/30"
                 >
                   <td className="px-4 py-3 font-medium text-foreground">
-                    {c.title}
+                    {/* The click reaches the row. The button is for the keyboard. */}
+                    <button type="button" className="text-left">
+                      {c.title}
+                    </button>
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={c.status} />

@@ -40,7 +40,7 @@ Two roles decide who can change what:
 
 ```mermaid
 flowchart LR
-  A["Calendar<br/>React"]:::warm --> B["API with rights<br/>Next.js, tRPC"]:::soft --> C["Data and jobs<br/>PostgreSQL"]:::soft --> D["Reminders<br/>in the app, email"]:::cool
+  A["Calendar<br/>React"]:::warm --> B["API with rights<br/>Next.js, tRPC"]:::soft --> C["Data and jobs<br/>PostgreSQL"]:::soft --> D["Reminders<br/>app and email"]:::cool
   classDef warm fill:#0C0F18,stroke:#FF4A1C,color:#F4F6FF
   classDef soft fill:#0C0F18,stroke:#FFB35C,color:#F4F6FF
   classDef cool fill:#0C0F18,stroke:#2F6BFF,color:#F4F6FF

@@ -35,6 +35,11 @@ test.describe("Commitments list page", () => {
     await expect(page.locator(`text=${sharedTitle}`)).toBeVisible({ timeout: 10_000 });
   });
 
+  test("a commitment opens from the keyboard", async ({ page }) => {
+    await page.getByRole("button", { name: sharedTitle }).press("Enter");
+    await expect(page.getByRole("dialog")).toContainText(sharedTitle);
+  });
+
   test("status badge renders on row", async ({ page }) => {
     const row = page.locator("tr").filter({ hasText: sharedTitle });
     await expect(row).toBeVisible();
