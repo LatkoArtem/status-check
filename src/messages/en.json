@@ -12,7 +12,8 @@
     "search": "Search...",
     "noData": "No data",
     "clearFilters": "Clear filters",
-    "actions": "Actions"
+    "actions": "Actions",
+    "appDescription": "Tracks team commitments and deadlines on a shared calendar."
   },
   "auth": {
     "login": "Sign In",
@@ -22,6 +23,7 @@
     "password": "Password",
     "confirmPassword": "Confirm Password",
     "name": "Full Name",
+    "namePlaceholder": "Ivan Petrenko",
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account? Sign Up",
     "hasAccount": "Already have an account? Sign In",

@@ -96,7 +96,7 @@ test.describe("Calendar page", () => {
     const deadline = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T18:30`;
     await page.fill("input[type='datetime-local']", deadline);
     await page.click("button[type='submit']:has-text('Зберегти')");
-    await expect(page.locator("text=Зобов'язання створено")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Сповіщення" })).toContainText("Зобов'язання створено");
 
     // Switch to list view — events on a busy day in month view get folded
     // behind a "+more" pill.

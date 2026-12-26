@@ -21,10 +21,21 @@ test.describe("Auth — public pages", () => {
   test("register page renders all controls (uk)", async ({ page }) => {
     await gotoRegister(page, "uk");
     await expect(page).toHaveTitle("Створити акаунт — Status Check");
+    await expect(page.locator("meta[name='description']")).toHaveAttribute("content", /[а-яіїєґ]/);
+    await expect(page.locator("input#name")).toHaveAttribute("placeholder", "Іван Петренко");
     await expect(page.locator("input#name")).toBeVisible();
     await expect(page.locator("input#email")).toBeVisible();
     await expect(page.locator("input#password")).toBeVisible();
     await expect(page.locator("input#confirmPassword")).toBeVisible();
+  });
+
+  test("English sign-in pages have no Ukrainian text", async ({ page }) => {
+    for (const open of [gotoLogin, gotoRegister]) {
+      await open(page, "en");
+      await expect(page.locator("input#email")).toBeVisible();
+      // The whole document, so also the description in <head>, placeholders and labels.
+      expect((await page.content()).match(/[^<>]*[а-яіїєґ][^<>]*/gi)).toBeNull();
+    }
   });
 
   test("login: wrong credentials show error (uk)", async ({ page }) => {
