@@ -66,10 +66,15 @@ test.describe("Auth — public pages", () => {
     await expect(page).toHaveURL(/\/uk\/login/, { timeout: 10_000 });
   });
 
-  test("root / redirects unauth user to login", async ({ page }) => {
-    await page.goto(`${BASE}/`);
-    await expect(page).toHaveURL(/\/uk\/(login|calendar)/, { timeout: 10_000 });
-  });
+  for (const [locale, language] of [["uk-UA", "uk"], ["en-US", "en"]] as const) {
+    test(`root / opens the sign-in page in the language of a ${locale} browser`, async ({ browser }) => {
+      const ctx = await browser.newContext({ locale });
+      const page = await ctx.newPage();
+      await page.goto(`${BASE}/`);
+      await expect(page).toHaveURL(`${BASE}/${language}/login`);
+      await ctx.close();
+    });
+  }
 
   test("/en leads to the English sign-in page", async ({ page }) => {
     await page.goto(`${BASE}/en`);
