@@ -9,8 +9,7 @@ import {
   Section,
   Text,
 } from "@react-email/components";
-import { format } from "date-fns";
-import { uk } from "date-fns/locale";
+import { formatDeadline } from "./format-deadline";
 
 interface AssignedEmailProps {
   recipientName: string;
@@ -27,10 +26,6 @@ export function AssignedEmail({
   deadline,
   role,
 }: AssignedEmailProps) {
-  const deadlineStr = format(new Date(deadline), "dd MMMM yyyy, HH:mm", {
-    locale: uk,
-  });
-
   return (
     <Html lang="uk">
       <Head />
@@ -45,7 +40,7 @@ export function AssignedEmail({
           </Text>
           <Section style={commitmentBox}>
             <Text style={titleStyle}>{commitmentTitle}</Text>
-            <Text style={deadlineText}>📅 Дедлайн: {deadlineStr}</Text>
+            <Text style={deadlineText}>📅 Дедлайн: {formatDeadline(deadline)}</Text>
           </Section>
           <Text style={paragraph}>
             Увійдіть до системи, щоб переглянути деталі.

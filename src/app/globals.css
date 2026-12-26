@@ -298,6 +298,33 @@ input[type="color"] {
   color: inherit;
 }
 
+/* Month view. A cell is too narrow for a whole title, so the title goes on to
+   the next lines. A phone has room for the time only. */
+@media (min-width: 768px) {
+  .fc .fc-daygrid-dot-event {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .fc .fc-daygrid-dot-event > * {
+    display: inline-block;
+    margin: 0 4px 0 0;
+  }
+  .fc .fc-daygrid-dot-event > .fc-event-title {
+    display: inline;
+  }
+}
+@media (max-width: 767px) {
+  .fc .fc-daygrid-dot-event {
+    padding: 0;
+  }
+  .fc .fc-daygrid-dot-event > * {
+    margin: 0 2px 0 0;
+  }
+}
+
 /* "+more" link */
 .fc .fc-daygrid-more-link {
   color: var(--muted-foreground);

@@ -71,6 +71,11 @@ test.describe("Auth — public pages", () => {
     await expect(page).toHaveURL(/\/uk\/(login|calendar)/, { timeout: 10_000 });
   });
 
+  test("/en leads to the English sign-in page", async ({ page }) => {
+    await page.goto(`${BASE}/en`);
+    await expect(page).toHaveURL(/\/en\/login/, { timeout: 10_000 });
+  });
+
   test("text typed before the page is ready is kept", async ({ page }) => {
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));

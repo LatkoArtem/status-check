@@ -36,7 +36,7 @@ beforeEach(async () => {
   emails.length = 0;
 });
 
-describe("rights", () => {
+describe("permissions", () => {
   test("a visitor who is not signed in gets nothing", async () => {
     await assert.rejects(as(null).commitment.list(), { code: "UNAUTHORIZED" });
     await assert.rejects(as(null).user.listAll(), { code: "UNAUTHORIZED" });
@@ -180,6 +180,20 @@ describe("notifications", () => {
     assert.equal(emails[0]!.to, "checker@test.example");
   });
 
+  test("emails give the deadline in the time zone of the team", async (t) => {
+    const deadline = async (iso: string) => {
+      emails.length = 0;
+      await create({ deadline: new Date(iso), responsibleCheckerId: PEOPLE.checker });
+      await waitForEmails(1);
+      return emails[0]!.html.match(/\d+ \S+ 20\d\d р\. о [^<]+/)?.[0];
+    };
+    t.after(() => delete process.env.APP_TIMEZONE);
+    assert.equal(await deadline("2026-12-28T15:00:00Z"), "28 грудня 2026 р. о 17:00 GMT+2");
+    assert.equal(await deadline("2026-07-01T22:30:00Z"), "2 липня 2026 р. о 01:30 GMT+3");
+    process.env.APP_TIMEZONE = "America/New_York";
+    assert.equal(await deadline("2026-12-28T15:00:00Z"), "28 грудня 2026 р. о 10:00 GMT-5");
+  });
+
   test("a new status reaches everyone except the person who set it", async () => {
     const { id } = (await create({ responsibleCheckerId: PEOPLE.checker }))!;
     await waitForEmails(1);
@@ -228,6 +242,7 @@ describe("reminder a day before the deadline", () => {
     assert.deepEqual((await call("test-service-key")).body, { sent: 0 });
     await waitForEmails(3);
     assert.match(emails[2]!.subject, /soon/);
+    assert.match(emails[2]!.html, /о \d\d:\d\d GMT\+[23]</);
   });
 });
 
