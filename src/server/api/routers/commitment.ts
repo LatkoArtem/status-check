@@ -4,7 +4,13 @@ import { and, asc, eq, gte, inArray, lte } from "drizzle-orm";
 import { render } from "@react-email/render";
 import { z } from "zod";
 import { db } from "~/server/db";
-import { commitments, notifications, profiles, projects } from "~/server/db/schema";
+import {
+  type Commitment,
+  commitments,
+  notifications,
+  profiles,
+  projects,
+} from "~/server/db/schema";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { sendEmail } from "~/lib/email";
 import { AssignedEmail } from "~/emails/Assigned";
@@ -31,6 +37,62 @@ const author = alias(profiles, "author");
 const executor = alias(profiles, "executor");
 const checker = alias(profiles, "checker");
 const updater = alias(profiles, "updater");
+
+// A deadline in the past means "expired" at once, without waiting for the
+// pg_cron job that runs every 5 minutes.
+const statusForDeadline = (deadline: Date) =>
+  deadline < new Date() ? ("expired" as const) : ("to_check" as const);
+
+/** Tells newly assigned people, once each, in the app and by email. */
+async function notifyAssigned(
+  commitment: Commitment,
+  assignees: (string | null | undefined | false)[],
+  actorId: string,
+) {
+  const userIds = [...new Set(assignees)].filter(
+    (id): id is string => !!id && id !== actorId,
+  );
+  if (!userIds.length) return;
+
+  await db.insert(notifications).values(
+    userIds.map((userId) => ({
+      userId,
+      commitmentId: commitment.id,
+      type: "assigned" as const,
+    })),
+  );
+
+  // Emails do not hold up the response.
+  void (async () => {
+    try {
+      const recipients = await db.query.profiles.findMany({
+        where: inArray(profiles.id, userIds),
+        columns: { id: true, name: true, email: true },
+      });
+      await Promise.all(
+        recipients.map(async (r) =>
+          sendEmail({
+            to: r.email,
+            subject: `Вас призначено: ${commitment.title}`,
+            html: await render(
+              AssignedEmail({
+                recipientName: r.name,
+                commitmentTitle: commitment.title,
+                deadline: commitment.deadline,
+                role:
+                  r.id === commitment.responsibleExecutorId
+                    ? "executor"
+                    : "checker",
+              }),
+            ),
+          }),
+        ),
+      );
+    } catch (err) {
+      console.error("[email] assigned:", err);
+    }
+  })();
+}
 
 export const commitmentRouter = createTRPCRouter({
   list: protectedProcedure
@@ -83,7 +145,7 @@ export const commitmentRouter = createTRPCRouter({
         .leftJoin(updater, eq(commitments.updatedBy, updater.id))
         .leftJoin(projects, eq(commitments.projectId, projects.id))
         .where(conditions.length ? and(...conditions) : undefined)
-        .orderBy(asc(commitments.deadline));
+        .orderBy(asc(commitments.deadline), asc(commitments.createdAt));
     }),
 
   byId: protectedProcedure
@@ -135,65 +197,21 @@ export const commitmentRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      // If the deadline is already in the past on create, mark it as
-      // expired up-front instead of waiting for the pg_cron sweep.
-      const initialStatus = input.deadline < new Date() ? "expired" : "to_check";
-
       const [commitment] = await db
         .insert(commitments)
         .values({
           ...input,
-          status: initialStatus,
+          status: statusForDeadline(input.deadline),
           authorId: ctx.user.id,
           updatedBy: ctx.user.id,
         })
         .returning();
 
-      // Create "assigned" notifications for executor and checker
-      const notifTargets = [
-        input.responsibleExecutorId,
-        input.responsibleCheckerId,
-      ].filter((id): id is string => !!id && id !== ctx.user.id);
-
-      if (notifTargets.length) {
-        await db.insert(notifications).values(
-          notifTargets.map((userId) => ({
-            userId,
-            commitmentId: commitment!.id,
-            type: "assigned" as const,
-          })),
-        );
-
-        // Send "assigned" emails (non-blocking)
-        void (async () => {
-          try {
-            const recipients = await db.query.profiles.findMany({
-              where: inArray(profiles.id, notifTargets),
-              columns: { id: true, name: true, email: true },
-            });
-            await Promise.allSettled(
-              recipients.map(async (r) => {
-                const isExecutor = r.id === input.responsibleExecutorId;
-                const html = await render(
-                  AssignedEmail({
-                    recipientName: r.name,
-                    commitmentTitle: commitment!.title,
-                    deadline: commitment!.deadline,
-                    role: isExecutor ? "виконавець" : "перевіряючий",
-                  }),
-                );
-                return sendEmail({
-                  to: r.email,
-                  subject: `Вас призначено: ${commitment!.title}`,
-                  html,
-                });
-              }),
-            );
-          } catch (err) {
-            console.error("[email] assigned:", err);
-          }
-        })();
-      }
+      await notifyAssigned(
+        commitment!,
+        [input.responsibleExecutorId, input.responsibleCheckerId],
+        ctx.user.id,
+      );
 
       return commitment;
     }),
@@ -227,37 +245,36 @@ export const commitmentRouter = createTRPCRouter({
       }
 
       const { id, ...fields } = input;
+      const deadlineMoved =
+        !!input.deadline &&
+        input.deadline.getTime() !== existing.deadline.getTime();
+      // An open commitment follows its deadline: moving an expired one to the
+      // future opens it again. Closed ones keep the status a person gave them.
+      const isOpen =
+        existing.status === "to_check" || existing.status === "expired";
+
       const [updated] = await db
         .update(commitments)
-        .set({ ...fields, updatedBy: ctx.user.id, updatedAt: new Date() })
+        .set({
+          ...fields,
+          ...(deadlineMoved &&
+            isOpen && { status: statusForDeadline(input.deadline!) }),
+          updatedBy: ctx.user.id,
+          updatedAt: new Date(),
+        })
         .where(eq(commitments.id, id))
         .returning();
 
-      // Notify newly assigned executor/checker
-      const newTargets: string[] = [];
-      if (
-        input.responsibleExecutorId &&
-        input.responsibleExecutorId !== existing.responsibleExecutorId &&
-        input.responsibleExecutorId !== ctx.user.id
-      ) {
-        newTargets.push(input.responsibleExecutorId);
-      }
-      if (
-        input.responsibleCheckerId &&
-        input.responsibleCheckerId !== existing.responsibleCheckerId &&
-        input.responsibleCheckerId !== ctx.user.id
-      ) {
-        newTargets.push(input.responsibleCheckerId);
-      }
-      if (newTargets.length) {
-        await db.insert(notifications).values(
-          newTargets.map((userId) => ({
-            userId,
-            commitmentId: id,
-            type: "assigned" as const,
-          })),
-        );
-      }
+      await notifyAssigned(
+        updated!,
+        [
+          input.responsibleExecutorId !== existing.responsibleExecutorId &&
+            input.responsibleExecutorId,
+          input.responsibleCheckerId !== existing.responsibleCheckerId &&
+            input.responsibleCheckerId,
+        ],
+        ctx.user.id,
+      );
 
       return updated;
     }),
@@ -324,20 +341,19 @@ export const commitmentRouter = createTRPCRouter({
               where: eq(profiles.id, ctx.user.id),
               columns: { name: true },
             });
-            const html = await render(
-              StatusChangedEmail({
-                recipientName: "{{NAME}}",
-                commitmentTitle: existing.title,
-                newStatus: input.status,
-                changedByName: changerProfile?.name ?? "Система",
-              }),
-            );
-            await Promise.allSettled(
-              recipients.map((r) =>
+            await Promise.all(
+              recipients.map(async (r) =>
                 sendEmail({
                   to: r.email,
                   subject: `Статус змінено: ${existing.title}`,
-                  html: html.replace("{{NAME}}", r.name),
+                  html: await render(
+                    StatusChangedEmail({
+                      recipientName: r.name,
+                      commitmentTitle: existing.title,
+                      newStatus: input.status,
+                      changedByName: changerProfile?.name ?? "Система",
+                    }),
+                  ),
                 }),
               ),
             );

@@ -22,9 +22,14 @@ function severeViolations(results: { violations: Array<{ impact?: string | null;
   );
 }
 
+/** The button is half transparent until the page is ready, then it fades in. */
+const expectButtonReady = (page: import("@playwright/test").Page) =>
+  expect(page.locator("button[type='submit']")).toHaveCSS("opacity", "1");
+
 test.describe("a11y — public pages", () => {
   test("login (uk)", async ({ page }) => {
     await page.goto(`${BASE}/uk/login`);
+    await expectButtonReady(page);
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("login uk severe:", JSON.stringify(severe, null, 2));
@@ -33,6 +38,7 @@ test.describe("a11y — public pages", () => {
 
   test("login (en)", async ({ page }) => {
     await page.goto(`${BASE}/en/login`);
+    await expectButtonReady(page);
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("login en severe:", JSON.stringify(severe, null, 2));
@@ -41,6 +47,7 @@ test.describe("a11y — public pages", () => {
 
   test("register (uk)", async ({ page }) => {
     await page.goto(`${BASE}/uk/register`);
+    await expectButtonReady(page);
     const results = await builder(page).analyze();
     const severe = severeViolations(results);
     if (severe.length) console.log("register uk severe:", JSON.stringify(severe, null, 2));
@@ -63,14 +70,18 @@ test.describe("a11y — authenticated pages", () => {
     expect(severe).toEqual([]);
   });
 
-  test("commitments (uk)", async ({ page }) => {
-    await page.goto(`${BASE}/uk/commitments`);
-    await page.locator("h1").waitFor({ state: "visible" });
-    const results = await builder(page).analyze();
-    const severe = severeViolations(results);
-    if (severe.length) console.log("commitments severe:", JSON.stringify(severe, null, 2));
-    expect(severe).toEqual([]);
-  });
+  for (const theme of ["dark", "light"]) {
+    test(`commitments (uk), ${theme} theme`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      await page.goto(`${BASE}/uk/commitments`);
+      // The demo data has a row with every status.
+      await page.locator("tr").nth(1).waitFor({ state: "visible" });
+      const results = await builder(page).analyze();
+      const severe = severeViolations(results);
+      if (severe.length) console.log("commitments severe:", JSON.stringify(severe, null, 2));
+      expect(severe).toEqual([]);
+    });
+  }
 
   test("settings (uk) — admin view", async ({ page }) => {
     await page.goto(`${BASE}/uk/settings`);

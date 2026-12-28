@@ -14,14 +14,12 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # NEXT_PUBLIC_* vars are baked into the JS bundle at build time.
-# Values here match the Docker Compose defaults (localhost ports).
+# docker-compose.yml passes the real values.
 ARG NEXT_PUBLIC_SUPABASE_URL=http://localhost:3000
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
-ARG NEXT_PUBLIC_APP_URL=http://localhost:3000
 ARG SUPABASE_INTERNAL_URL=http://kong:8000
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
 ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
-ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 ENV SUPABASE_INTERNAL_URL=$SUPABASE_INTERNAL_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -44,4 +42,6 @@ USER nextjs
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+# Node closes an idle connection after 5 seconds. A form sent at that moment is lost.
+ENV KEEP_ALIVE_TIMEOUT=65000
 CMD ["node", "server.js"]

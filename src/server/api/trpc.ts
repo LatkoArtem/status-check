@@ -24,6 +24,11 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
   errorFormatter({ shape, error }) {
     return {
       ...shape,
+      // Database errors name tables and columns. They stay in the server log.
+      message:
+        error.code === "INTERNAL_SERVER_ERROR"
+          ? "Internal server error"
+          : shape.message,
       data: {
         ...shape.data,
         zodError:

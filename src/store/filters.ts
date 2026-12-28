@@ -10,12 +10,11 @@ interface FiltersState {
   setCheckerIds: (ids: string[]) => void;
   setStatuses: (statuses: CommitmentStatus[]) => void;
   clearAll: () => void;
-  hasActiveFilters: () => boolean;
 }
 
 export const useFiltersStore = create<FiltersState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       projectIds: [],
       checkerIds: [],
       statuses: [],
@@ -23,10 +22,6 @@ export const useFiltersStore = create<FiltersState>()(
       setCheckerIds: (ids) => set({ checkerIds: ids }),
       setStatuses: (statuses) => set({ statuses }),
       clearAll: () => set({ projectIds: [], checkerIds: [], statuses: [] }),
-      hasActiveFilters: () => {
-        const { projectIds, checkerIds, statuses } = get();
-        return projectIds.length > 0 || checkerIds.length > 0 || statuses.length > 0;
-      },
     }),
     {
       name: "sc-filters",

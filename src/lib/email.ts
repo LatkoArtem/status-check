@@ -4,7 +4,7 @@ const client = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-export const FROM_EMAIL =
+const FROM_EMAIL =
   process.env.RESEND_FROM_EMAIL ?? "onboarding@resend.dev";
 
 export async function sendEmail({
@@ -18,7 +18,14 @@ export async function sendEmail({
 }) {
   if (!client) return;
   try {
-    await client.emails.send({ from: FROM_EMAIL, to, subject, html });
+    // The SDK reports a refused email in the result and does not throw.
+    const { error } = await client.emails.send({
+      from: FROM_EMAIL,
+      to,
+      subject,
+      html,
+    });
+    if (error) console.error("[email] send failed:", error.message);
   } catch (err) {
     console.error("[email] send failed:", err);
   }

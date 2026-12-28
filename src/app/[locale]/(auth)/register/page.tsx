@@ -3,7 +3,7 @@ import { RegisterForm } from "~/components/auth/RegisterForm";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth");
-  return { title: `${t("registerTitle")} — Status Check` };
+  return { title: t("registerTitle") };
 }
 
 export default async function RegisterPage() {

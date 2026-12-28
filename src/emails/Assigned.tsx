@@ -9,49 +9,44 @@ import {
   Section,
   Text,
 } from "@react-email/components";
-import { format } from "date-fns";
-import { uk } from "date-fns/locale";
+import { formatDeadline } from "./format-deadline";
 
 interface AssignedEmailProps {
   recipientName: string;
   commitmentTitle: string;
   deadline: Date;
-  role: "виконавець" | "перевіряючий";
-  appUrl?: string;
+  role: "executor" | "checker";
 }
+
+const ROLE_LABELS = { executor: "виконавцем", checker: "перевіряючим" };
 
 export function AssignedEmail({
   recipientName,
   commitmentTitle,
   deadline,
   role,
-  appUrl = "http://localhost:3000",
 }: AssignedEmailProps) {
-  const deadlineStr = format(new Date(deadline), "dd MMMM yyyy, HH:mm", {
-    locale: uk,
-  });
-
   return (
     <Html lang="uk">
       <Head />
-      <Preview>Вас призначено {role}ом: {commitmentTitle}</Preview>
+      <Preview>Вас призначено {ROLE_LABELS[role]}: {commitmentTitle}</Preview>
       <Body style={body}>
         <Container style={container}>
           <Heading style={h1}>Status Check</Heading>
           <Hr style={hr} />
           <Text style={greeting}>Привіт, {recipientName}!</Text>
           <Text style={paragraph}>
-            Вас призначено <strong>{role}ом</strong> у зобов'язанні:
+            Вас призначено <strong>{ROLE_LABELS[role]}</strong> у зобов’язанні:
           </Text>
           <Section style={commitmentBox}>
             <Text style={titleStyle}>{commitmentTitle}</Text>
-            <Text style={deadlineText}>📅 Дедлайн: {deadlineStr}</Text>
+            <Text style={deadlineText}>📅 Дедлайн: {formatDeadline(deadline)}</Text>
           </Section>
           <Text style={paragraph}>
             Увійдіть до системи, щоб переглянути деталі.
           </Text>
           <Hr style={hr} />
-          <Text style={footer}>Status Check — система контролю зобов'язань</Text>
+          <Text style={footer}>Status Check — система контролю зобов’язань</Text>
         </Container>
       </Body>
     </Html>

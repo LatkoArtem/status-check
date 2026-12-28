@@ -19,7 +19,7 @@ const STYLE = {
 
 export function Toaster() {
   const { toasts, remove } = useToastStore();
-  const tr = useTranslations("common");
+  const tr = useTranslations();
 
   if (!toasts.length) return null;
 
@@ -28,7 +28,7 @@ export function Toaster() {
       className="fixed bottom-4 right-4 z-[200] flex flex-col gap-2 pointer-events-none"
       role="region"
       aria-live="polite"
-      aria-label="Notifications"
+      aria-label={tr("notifications.title")}
     >
       {toasts.map((t) => {
         const Icon = ICON[t.type];
@@ -47,7 +47,7 @@ export function Toaster() {
             </p>
             <button
               onClick={() => remove(t.id)}
-              aria-label={tr("close")}
+              aria-label={tr("common.close")}
               className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />

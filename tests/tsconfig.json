@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "incremental": false,
+    "plugins": [],
+    "paths": {
+      "~/server/db": ["./api/db.ts"],
+      "~/*": ["../src/*"]
+    }
+  },
+  "include": ["../next-env.d.ts", "../playwright.config.ts", "../src/**/*", "**/*.ts"],
+  "exclude": []
+}

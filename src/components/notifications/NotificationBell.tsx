@@ -88,7 +88,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-border bg-card shadow-xl">
+        <div className="absolute -right-12 z-50 mt-2 w-80 max-w-[calc(100vw-4rem)] sm:right-0 overflow-hidden rounded-xl border border-border bg-card shadow-xl">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <span className="text-sm font-semibold text-foreground">
@@ -139,7 +139,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
                     <p className="text-xs text-muted-foreground">
                       {t(`types.${n.type}`)}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground/60">
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {formatDistanceToNow(new Date(n.createdAt), {
                         addSuffix: true,
                         locale: dateLocale,

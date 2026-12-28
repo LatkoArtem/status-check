@@ -12,7 +12,8 @@
     "search": "Search...",
     "noData": "No data",
     "clearFilters": "Clear filters",
-    "actions": "Actions"
+    "actions": "Actions",
+    "appDescription": "Tracks team commitments and deadlines on a shared calendar."
   },
   "auth": {
     "login": "Sign In",
@@ -22,6 +23,7 @@
     "password": "Password",
     "confirmPassword": "Confirm Password",
     "name": "Full Name",
+    "namePlaceholder": "Ivan Petrenko",
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account? Sign Up",
     "hasAccount": "Already have an account? Sign In",
@@ -37,6 +39,12 @@
       "loginFailed": "Invalid email or password",
       "registerFailed": "Registration failed. Please try again.",
       "emailAlreadyExists": "An account with this email already exists. Try signing in."
+    },
+    "demo": {
+      "title": "Demo: an invented team",
+      "hint": "Pick an account, then sign in.",
+      "admin": "Administrator",
+      "member": "Member"
     }
   },
   "nav": {
@@ -74,7 +82,7 @@
       "to_check": "To Check",
       "expired": "Expired",
       "done": "Done",
-      "not_actual": "Not Actual",
+      "not_actual": "Not Relevant",
       "ideas_backlog": "Ideas / Backlog"
     },
     "created": "Commitment created",

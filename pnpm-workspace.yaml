@@ -1,4 +1,12 @@
 allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
   esbuild: true
   sharp: true
   unrs-resolver: true
+
+# Patched versions of indirect dependencies.
+overrides:
+  domutils: ^4.1.2
+  "next>postcss": $postcss
+  "@esbuild-kit/core-utils>esbuild": ^0.25.12
