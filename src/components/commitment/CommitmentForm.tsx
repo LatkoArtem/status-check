@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, type RouterOutputs } from "~/trpc/react";
 import { useToast } from "~/store/toast";
-import { cn } from "~/lib/utils";
+import { Field } from "~/components/ui/Field";
 
 type CommitmentDetail = RouterOutputs["commitment"]["byId"];
 
@@ -118,143 +118,46 @@ export function CommitmentForm({
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {/* Title */}
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="commitment-title" className="text-xs font-medium text-foreground">
-          {t("commitment.title")}
-          <span className="ml-0.5 text-destructive">*</span>
-        </label>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <Field id="commitment-title" label={t("commitment.title")} required error={errors.title}>
         <input
           id="commitment-title"
           type="text"
           value={title}
-          onChange={(e) => setTitle(e.target.value.slice(0, TITLE_MAX))}
+          onChange={(e) => setTitle(e.target.value)}
           maxLength={TITLE_MAX}
-          placeholder={t("commitment.title")}
+          data-autofocus
           aria-invalid={!!errors.title}
-          aria-describedby={errors.title ? "commitment-title-error" : "commitment-title-counter"}
-          className={cn(
-            "h-9 rounded-md border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring",
-            errors.title ? "border-destructive" : "border-border",
-          )}
+          aria-describedby={errors.title && "commitment-title-note"}
+          className="input"
         />
-        <div className="flex items-center justify-between">
-          {errors.title ? (
-            <p id="commitment-title-error" className="text-xs text-destructive">{errors.title}</p>
-          ) : (
-            <span />
-          )}
-          <span
-            id="commitment-title-counter"
-            className={cn(
-              "text-[10px] tabular-nums text-muted-foreground",
-              title.length === TITLE_MAX && "text-destructive",
-            )}
-          >
-            {title.length}/{TITLE_MAX}
-          </span>
-        </div>
-      </div>
+      </Field>
 
-      {/* Description */}
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="commitment-description" className="text-xs font-medium text-foreground">
-          {t("commitment.description")}
-        </label>
-        <textarea
-          id="commitment-description"
-          value={description}
-          onChange={(e) =>
-            setDescription(e.target.value.slice(0, DESCRIPTION_MAX))
-          }
-          maxLength={DESCRIPTION_MAX}
-          rows={3}
-          aria-describedby="commitment-description-counter"
-          className="rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring resize-none"
-        />
-        <div className="flex justify-end">
-          <span
-            id="commitment-description-counter"
-            className={cn(
-              "text-[10px] tabular-nums text-muted-foreground",
-              description.length === DESCRIPTION_MAX && "text-destructive",
-            )}
-          >
-            {description.length}/{DESCRIPTION_MAX}
-          </span>
-        </div>
-      </div>
-
-      {/* Deadline */}
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="commitment-deadline" className="text-xs font-medium text-foreground">
-          {t("commitment.deadline")}
-          <span className="ml-0.5 text-destructive">*</span>
-        </label>
+      <Field
+        id="commitment-deadline"
+        label={t("commitment.deadline")}
+        required
+        error={errors.deadline}
+        note={!isEdit && isDeadlineInPast ? t("commitment.pastDeadlineWarning") : undefined}
+      >
         <input
           id="commitment-deadline"
           type="datetime-local"
           value={deadline}
           onChange={(e) => setDeadline(e.target.value)}
           aria-invalid={!!errors.deadline}
-          aria-describedby={
-            errors.deadline
-              ? "commitment-deadline-error"
-              : isDeadlineInPast
-                ? "commitment-deadline-warning"
-                : undefined
-          }
-          className={cn(
-            "h-9 rounded-md border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring",
-            errors.deadline ? "border-destructive" : "border-border",
-          )}
+          aria-describedby="commitment-deadline-note"
+          className="input"
         />
-        {errors.deadline ? (
-          <p id="commitment-deadline-error" className="text-xs text-destructive">{errors.deadline}</p>
-        ) : (
-          !isEdit && isDeadlineInPast && (
-            <p
-              id="commitment-deadline-warning"
-              className="text-xs text-amber-600 dark:text-amber-400"
-            >
-              {t("commitment.pastDeadlineWarning")}
-            </p>
-          )
-        )}
-      </div>
+      </Field>
 
-      {/* Project */}
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="commitment-project" className="text-xs font-medium text-foreground">
-          {t("commitment.project")}
-        </label>
-        <select
-          id="commitment-project"
-          value={projectId}
-          onChange={(e) => setProjectId(e.target.value)}
-          className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-        >
-          <option value="">{t("commitment.noProject")}</option>
-          {projects?.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        {/* Executor */}
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="commitment-executor" className="text-xs font-medium text-foreground">
-            {t("commitment.executor")}
-          </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="commitment-executor" label={t("commitment.executor")}>
           <select
             id="commitment-executor"
             value={executorId}
             onChange={(e) => setExecutorId(e.target.value)}
-            className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            className="input"
           >
             <option value="">{t("commitment.noExecutor")}</option>
             {users?.map((u) => (
@@ -263,18 +166,13 @@ export function CommitmentForm({
               </option>
             ))}
           </select>
-        </div>
-
-        {/* Checker */}
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="commitment-checker" className="text-xs font-medium text-foreground">
-            {t("commitment.checker")}
-          </label>
+        </Field>
+        <Field id="commitment-checker" label={t("commitment.checker")}>
           <select
             id="commitment-checker"
             value={checkerId}
             onChange={(e) => setCheckerId(e.target.value)}
-            className="h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            className="input"
           >
             <option value="">{t("commitment.noChecker")}</option>
             {users?.map((u) => (
@@ -283,24 +181,41 @@ export function CommitmentForm({
               </option>
             ))}
           </select>
-        </div>
+        </Field>
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center justify-end gap-2 pt-1">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className="h-8 rounded-md border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+      <Field id="commitment-project" label={t("commitment.project")}>
+        <select
+          id="commitment-project"
+          value={projectId}
+          onChange={(e) => setProjectId(e.target.value)}
+          className="input"
         >
+          <option value="">{t("commitment.noProject")}</option>
+          {projects?.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      <Field id="commitment-description" label={t("commitment.description")}>
+        <textarea
+          id="commitment-description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          maxLength={DESCRIPTION_MAX}
+          rows={3}
+          className="input"
+        />
+      </Field>
+
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onCancel} disabled={isPending} className="btn">
           {t("common.cancel")}
         </button>
-        <button
-          type="submit"
-          disabled={isPending}
-          className="h-8 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
+        <button type="submit" disabled={isPending} className="btn btn-primary">
           {isPending ? t("common.loading") : t("common.save")}
         </button>
       </div>

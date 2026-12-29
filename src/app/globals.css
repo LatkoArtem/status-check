@@ -27,56 +27,134 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --color-status-to-check: #3b82f6;
-  --color-status-expired: #ef4444;
-  --color-status-done: #22c55e;
-  --color-status-not-actual: #6b7280;
-  --color-status-ideas-backlog: #a855f7;
+  --color-dust: var(--dust);
+  --color-status-to-check: var(--status-to-check);
+  --color-status-expired: var(--status-expired);
+  --color-status-done: var(--status-done);
+  --color-status-not-actual: var(--status-not-actual);
+  --color-status-ideas-backlog: var(--status-ideas-backlog);
 }
 
 :root {
-  --background: #fafafa;
-  --foreground: #09090b;
+  --background: #f4f6ff;
+  --foreground: #0c0f18;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #0c0f18;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #2563eb;
+  --popover-foreground: #0c0f18;
+  --primary: #2660f0;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #52525b;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  --destructive: #ef4444;
+  --secondary: #e8ecfa;
+  --secondary-foreground: #0c0f18;
+  --muted: #e8ecfa;
+  --muted-foreground: #48506a;
+  --accent: #e8ecfa;
+  --accent-foreground: #0c0f18;
+  --destructive: #b8320f;
   --destructive-foreground: #ffffff;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #2563eb;
+  --border: #d3d9ec;
+  --input: #7b84a3; /* the edge of a field or a button: 3:1 on the card */
+  --ring: #2660f0;
+  --dust: #9a5400;
+  --status-to-check: #2660f0;
+  --status-expired: #cf3a12;
+  --status-done: #0f8060;
+  --status-not-actual: #6b7391;
+  --status-ideas-backlog: #9332c4;
   --radius: 0.5rem;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --card: #111111;
-  --card-foreground: #fafafa;
-  --popover: #111111;
-  --popover-foreground: #fafafa;
-  --primary: #2563eb;
+  --background: #000000;
+  --foreground: #f4f6ff;
+  --card: #0c0f18;
+  --card-foreground: #f4f6ff;
+  --popover: #151a28;
+  --popover-foreground: #f4f6ff;
+  --primary: #2660f0;
   --primary-foreground: #ffffff;
-  --secondary: #1f1f1f;
-  --secondary-foreground: #fafafa;
-  --muted: #1f1f1f;
-  --muted-foreground: #a1a1aa;
-  --accent: #1f1f1f;
-  --accent-foreground: #fafafa;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #1f1f1f;
-  --input: #1f1f1f;
-  --ring: #2563eb;
+  --secondary: #151a28;
+  --secondary-foreground: #f4f6ff;
+  --muted: #151a28;
+  --muted-foreground: #b3b9cf;
+  --accent: #1c2334;
+  --accent-foreground: #f4f6ff;
+  --destructive: #ff8a66;
+  --destructive-foreground: #1a0500;
+  --border: #262b3d;
+  --input: #66708f;
+  --ring: #8fb4ff;
+  --dust: #ffb35c;
+  --status-to-check: #5b8cff;
+  --status-expired: #ff6b42;
+  --status-done: #2fb98a;
+  --status-not-actual: #8d95b3;
+  --status-ideas-backlog: #c77dff;
+}
+
+/* ── Shared controls: 40 px high, so a finger hits them ────────────────── */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--foreground);
+  &:hover:not(:disabled) {
+    background-color: var(--accent);
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+@utility btn-primary {
+  border-color: transparent;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  &:hover:not(:disabled) {
+    background-color: #1d4fd0;
+  }
+}
+@utility btn-danger {
+  border-color: transparent;
+  background-color: var(--destructive);
+  color: var(--destructive-foreground);
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--destructive) 85%, var(--foreground));
+  }
+}
+@utility btn-icon {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  color: var(--muted-foreground);
+  &:hover:not(:disabled) {
+    background-color: var(--accent);
+    color: var(--foreground);
+  }
+}
+@utility input {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background-color: var(--background);
+  color: var(--foreground);
+  font-size: 1rem; /* a phone zooms into anything smaller */
+  &[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
 }
 
 * {
@@ -84,10 +162,24 @@
   outline-color: var(--ring);
 }
 
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 body {
+  font-size: 0.9375rem;
   background-color: var(--background);
   color: var(--foreground);
-  font-family: Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -127,24 +219,21 @@ a,
 /* ── Native <select> chevron ──────────────────────────────────────────────
  *
  * Replace the OS-default arrow with a unified chevron that follows the theme.
- * Selects opt-in via the `select-themed` utility (kept opt-in so any future
- * custom dropdowns aren't styled twice).
  */
-.select-themed,
 select {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2348506a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
   background-repeat: no-repeat;
-  background-position: right 0.5rem center;
+  background-position: right 0.75rem center;
   background-size: 0.75rem;
-  padding-right: 1.75rem;
+  padding-right: 2rem !important;
+  text-overflow: ellipsis;
 }
 
-.dark .select-themed,
 .dark select {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b3b9cf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
 }
 
 /* Color input box should look like a pill, not a giant box */
@@ -167,6 +256,15 @@ input[type="color"] {
   animation: toast-in 180ms ease-out;
 }
 
+/* ── Dialogs ───────────────────────────────────────────────────────────── */
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+/* An open dialog covers the page and shows the messages itself. */
+body:has(dialog:modal) > .toaster {
+  display: none;
+}
+
 /* ── FullCalendar theming ─────────────────────────────────────────────────
  *
  * FullCalendar ships its own CSS that doesn't know about our theme tokens.
@@ -181,8 +279,8 @@ input[type="color"] {
   --fc-page-bg-color: var(--card);
   --fc-neutral-bg-color: var(--muted);
   --fc-neutral-text-color: var(--muted-foreground);
-  --fc-today-bg-color: color-mix(in srgb, var(--primary) 8%, transparent);
-  --fc-now-indicator-color: var(--destructive);
+  --fc-today-bg-color: color-mix(in srgb, var(--dust) 9%, transparent);
+  --fc-now-indicator-color: var(--dust);
   --fc-event-bg-color: var(--primary);
   --fc-event-border-color: var(--primary);
   --fc-event-text-color: var(--primary-foreground);
@@ -198,31 +296,33 @@ input[type="color"] {
 
 /* Header toolbar buttons (prev / next / today / month / week / list) */
 .fc .fc-button {
-  background-color: var(--card);
-  border: 1px solid var(--border);
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+  background-color: transparent;
+  border: 1px solid var(--input);
   color: var(--foreground);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  padding: 0.375rem 0.75rem;
-  border-radius: 0.375rem;
-  box-shadow: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-md);
+  box-shadow: none !important;
   text-transform: none;
 }
 .fc .fc-button:hover:not(:disabled) {
   background-color: var(--accent);
-  border-color: var(--border);
+  border-color: var(--input);
   color: var(--foreground);
 }
-.fc .fc-button:focus,
 .fc .fc-button:focus-visible {
-  box-shadow: 0 0 0 2px var(--ring);
-  outline: none;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  z-index: 1;
 }
 .fc .fc-button-primary:not(:disabled).fc-button-active,
 .fc .fc-button-primary:not(:disabled):active {
-  background-color: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-foreground);
+  background-color: var(--accent);
+  border-color: var(--foreground);
+  color: var(--foreground);
 }
 .fc .fc-button:disabled {
   opacity: 0.5;
@@ -234,9 +334,25 @@ input[type="color"] {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.fc .fc-header-toolbar {
+  margin-bottom: 0.75rem;
+}
+.fc .fc-toolbar-chunk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.fc .fc-toolbar-chunk > * {
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .fc .fc-button {
+    padding: 0.25rem 0.5rem;
+  }
+}
 
 .fc .fc-toolbar-title {
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 600;
   color: var(--foreground);
 }
@@ -255,80 +371,100 @@ input[type="color"] {
 }
 .fc .fc-col-header-cell-cushion {
   color: var(--muted-foreground);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   padding: 0.5rem 0.25rem;
 }
 .fc .fc-daygrid-day-number {
   color: var(--muted-foreground);
-  font-size: 0.75rem;
-  padding: 0.25rem 0.375rem;
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.5rem;
 }
-.fc .fc-day-today {
-  background-color: var(--fc-today-bg-color) !important;
+.fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
+.fc .fc-day-other {
+  background-color: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.fc .fc-day-today .fc-daygrid-day-number,
+.fc .fc-day-today .fc-col-header-cell-cushion {
+  color: var(--dust);
+  font-weight: 700;
 }
 
 /* Time grid */
 .fc .fc-timegrid-slot-label-cushion,
 .fc .fc-timegrid-axis-cushion {
   color: var(--muted-foreground);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .fc .fc-timegrid-event {
   border-radius: 0.25rem;
   padding: 0.125rem 0.25rem;
 }
 
-/* Events */
-.fc .fc-event {
-  cursor: pointer;
-  border-radius: 0.25rem;
-  padding: 0 0.25rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-  border: none;
+/* Events: the colour of the status is a line on the left and a light tint. */
+.fc-event.fc-h-event,
+.fc-event.fc-v-event {
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border-width: 0 0 0 3px;
+  border-radius: 0.25rem;
+  padding: 0.1875rem 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  cursor: pointer;
 }
-.fc .fc-event:hover {
-  filter: brightness(1.1);
+.fc-event.fc-h-event:hover,
+.fc-event.fc-v-event:hover {
+  filter: brightness(1.15);
 }
-.fc .fc-event .fc-event-main {
-  color: inherit;
+.fc-event:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
-
+.fc-event .who {
+  display: block;
+  color: var(--muted-foreground);
+}
+/* A closed one steps back. The word for its status is in the list and the card. */
+.fc-event.closed {
+  color: var(--muted-foreground);
+}
+.fc-event.closed .what {
+  text-decoration: line-through;
+}
 /* Month view. A cell is too narrow for a whole title, so the title goes on to
    the next lines. A phone has room for the time only. */
-@media (min-width: 768px) {
-  .fc .fc-daygrid-dot-event {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-height: 1.35;
-    white-space: normal;
-  }
-  .fc .fc-daygrid-dot-event > * {
-    display: inline-block;
-    margin: 0 4px 0 0;
-  }
-  .fc .fc-daygrid-dot-event > .fc-event-title {
-    display: inline;
-  }
+.fc-daygrid-event .when {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.fc-daygrid-event .what,
+.fc-timegrid-event .what {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+}
+.fc-daygrid-event .who,
+.fc-timegrid-event .who {
+  display: none;
 }
 @media (max-width: 767px) {
-  .fc .fc-daygrid-dot-event {
-    padding: 0;
+  .fc .fc-daygrid-event {
+    padding: 0.125rem 0 0.125rem 0.1875rem;
+    font-size: 0.75rem;
   }
-  .fc .fc-daygrid-dot-event > * {
-    margin: 0 2px 0 0;
+  .fc .fc-daygrid-event .what {
+    display: none;
   }
 }
 
 /* "+more" link */
 .fc .fc-daygrid-more-link {
-  color: var(--muted-foreground);
-  font-size: 0.7rem;
+  color: var(--foreground);
+  font-size: 0.75rem;
   font-weight: 500;
   padding: 0 0.25rem;
 }
@@ -342,8 +478,6 @@ input[type="color"] {
  *
  * The popover itself doesn't scroll — the BODY does. That way the sticky
  * header (date + close button) stays visible while the user scrolls events.
- * Body is sized so ~3 compact event rows fit before the scrollbar kicks in,
- * keeping the popover small even when there are many same-day commitments.
  */
 /* Popover selectors are intentionally NOT prefixed with `.fc` — at runtime
    we re-parent the popover to <body> so it can escape FullCalendar's
@@ -370,7 +504,7 @@ input[type="color"] {
   background-color: var(--muted);
   color: var(--foreground);
   padding: 0.5rem 0.75rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   border-bottom: 1px solid var(--border);
   flex: 0 0 auto;
@@ -386,13 +520,8 @@ input[type="color"] {
 .fc-popover-body {
   padding: 0.375rem 0.5rem;
   overflow-y: auto;
-  /* ~3 compact event rows; anything beyond that scrolls. */
-  max-height: 6rem;
-}
-.fc-popover .fc-daygrid-event {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* A few rows; anything beyond that scrolls. */
+  max-height: 14rem;
 }
 /* Subtle scrollbar inside the popover so it's visible at all times */
 .fc-popover-body::-webkit-scrollbar {
@@ -406,14 +535,7 @@ input[type="color"] {
   background: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
 }
 .fc-popover .fc-event {
-  margin: 0.125rem 0;
-  padding: 0.125rem 0.375rem;
-  font-size: 0.7rem;
-  line-height: 1.4;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  border-radius: 0.25rem;
-  cursor: pointer;
+  margin: 0.25rem 0;
 }
 
 /* List view (agenda) */
@@ -430,7 +552,7 @@ input[type="color"] {
   background-color: var(--muted);
   color: var(--foreground);
   font-weight: 600;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   padding: 0.5rem 0.75rem;
 }
 .fc .fc-list-day-cushion a {
@@ -443,7 +565,7 @@ input[type="color"] {
 }
 .fc .fc-list-event td {
   border-color: var(--border);
-  padding: 0.5rem 0.75rem;
+  padding: 0.625rem 0.75rem;
 }
 .fc .fc-list-event:hover td {
   background-color: var(--accent);
@@ -451,10 +573,7 @@ input[type="color"] {
 .fc .fc-list-event-time,
 .fc .fc-list-event-title {
   color: var(--foreground);
-  font-size: 0.8125rem;
-}
-.fc .fc-list-event-dot {
-  border-color: currentColor;
+  font-size: 0.9375rem;
 }
 
 /* Tighten the day-grid event packing so titles aren't clipped to one
@@ -464,11 +583,4 @@ input[type="color"] {
 }
 .fc-daygrid-event {
   margin-bottom: 1px;
-}
-
-/* When the calendar is empty, FullCalendar still renders fully; the overlay
- * from the React layer should sit OUTSIDE the body of the grid (handled in
- * CalendarView.tsx), but ensure it doesn't intercept clicks. */
-.fc-empty-overlay {
-  pointer-events: none;
 }

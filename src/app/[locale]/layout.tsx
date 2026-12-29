@@ -1,17 +1,23 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "~/components/theme-provider";
 import { TRPCReactProvider } from "~/trpc/react";
 import { Toaster } from "~/components/ui/Toaster";
 import { routing } from "~/i18n/routing";
 import "~/app/globals.css";
 
-const inter = Inter({ subsets: ["latin", "cyrillic"] });
+const golos = localFont({ src: "../../fonts/golos-text.woff2", weight: "400 900" });
 
-export async function generateMetadata() {
-  const t = await getTranslations("common");
+type Props = { params: Promise<{ locale: string }> };
+
+export const generateStaticParams = () =>
+  routing.locales.map((locale) => ({ locale }));
+
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "common" });
   // Pages can override `title` via their own metadata; this is the fallback.
   return {
     title: { default: "Status Check", template: "%s — Status Check" },
@@ -22,20 +28,18 @@ export async function generateMetadata() {
 export default async function LocaleLayout({
   children,
   params,
-}: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
+}: Props & { children: React.ReactNode }) {
   const { locale } = await params;
 
   if (!routing.locales.includes(locale as "uk" | "en")) {
     notFound();
   }
 
+  setRequestLocale(locale);
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning className={inter.className}>
+    <html lang={locale} suppressHydrationWarning className={golos.className}>
       <body>
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider
@@ -45,9 +49,9 @@ export default async function LocaleLayout({
             disableTransitionOnChange
           >
             <TRPCReactProvider>
-                {children}
-                <Toaster />
-              </TRPCReactProvider>
+              {children}
+              <Toaster />
+            </TRPCReactProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

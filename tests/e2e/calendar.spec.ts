@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE, holdFirstAnswer, holdScripts } from "./helpers";
+import { BASE, holdFirstAnswer, holdScripts, openFilters } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
@@ -16,25 +16,28 @@ test.describe("Calendar page", () => {
   });
 
   test("status filter pills render and toggle", async ({ page }) => {
-    const pill = page.locator("button:has-text('Виконано')");
-    await expect(pill).toBeVisible();
+    await openFilters(page);
+    const pill = page.getByRole("button", { name: "Виконано" });
+    await expect(pill).toHaveAttribute("aria-pressed", "false");
     await pill.click();
-    await expect(pill).toHaveClass(/text-primary|bg-primary/);
+    await expect(pill).toHaveAttribute("aria-pressed", "true");
     await pill.click();
-    await expect(pill).not.toHaveClass(/bg-primary\/10/);
+    await expect(pill).toHaveAttribute("aria-pressed", "false");
   });
 
   test("a chosen filter stays after a reload", async ({ page }) => {
+    await openFilters(page);
     const pill = page.getByRole("button", { name: "Виконано" });
     await pill.click();
-    await expect(pill).toHaveClass(/bg-primary\/10/);
+    await expect(pill).toHaveAttribute("aria-pressed", "true");
 
     // React reports a page that differs from the one the server sent.
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.reload();
     await page.locator(".fc").waitFor();
-    await expect(pill).toHaveClass(/bg-primary\/10/);
+    await openFilters(page);
+    await expect(pill).toHaveAttribute("aria-pressed", "true");
     expect(errors.filter((message) => message.includes("React"))).toEqual([]);
   });
 
@@ -43,15 +46,14 @@ test.describe("Calendar page", () => {
     await page.goto("about:blank");
     const release = await holdScripts(page);
     await page.goto(`${BASE}/uk/calendar`, { waitUntil: "commit" });
-    for (const name of ["Виконано", "Нове зобов'язання", "Переключити тему", "Сповіщення"]) {
+    for (const name of ["Нове зобов'язання", "Переключити тему", "Сповіщення"]) {
       await expect(page.getByRole("button", { name })).toBeDisabled();
     }
     await expect(page.getByRole("button", { name: "Вийти" })).toBeEnabled();
 
-    const pill = page.getByRole("button", { name: "Виконано" });
     release();
-    await pill.click();
-    await expect(pill).toHaveClass(/bg-primary\/10/);
+    await page.getByRole("button", { name: "Нове зобов'язання" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
   });
 
   test("filter buttons stay in place when the projects load", async ({ page }) => {
@@ -60,6 +62,7 @@ test.describe("Calendar page", () => {
     const release = await holdFirstAnswer(page, "project.list");
     await page.goto(`${BASE}/uk/calendar`);
     await page.locator(".fc").waitFor();
+    await openFilters(page);
     const projects = page.getByLabel("Фільтр за проєктом").locator("option");
     const pill = page.getByRole("button", { name: "Виконано" });
     await expect(projects).toHaveCount(1);
@@ -70,8 +73,9 @@ test.describe("Calendar page", () => {
   });
 
   test("Clear filters appears only when filter active", async ({ page }) => {
-    const clearBtn = page.locator("button:has-text('Очистити фільтри')");
+    const clearBtn = page.locator("button:has-text('Очистити фільтри')").first();
     await expect(clearBtn).toHaveCount(0);
+    await openFilters(page);
     await page.click("button:has-text('Виконано')");
     await expect(clearBtn).toBeVisible();
     await clearBtn.click();
@@ -129,6 +133,34 @@ test.describe("Calendar page", () => {
       .first()
       .click();
     await expect(page.locator("text=Змінити статус")).toBeVisible();
+  });
+
+  test("a deadline late in the evening is shown on its own day only", async ({ page }) => {
+    const title = `E2E Late ${Date.now()}`;
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    await page.click("button:has-text('Нове зобов\\'язання')");
+    await page.fill("#commitment-title", title);
+    await page.fill(
+      "#commitment-deadline",
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T23:50`,
+    );
+    await page.click("button[type='submit']:has-text('Зберегти')");
+    await page.click(".fc-listWeek-button");
+    await expect(page.locator(".fc-list-event").filter({ hasText: title })).toHaveCount(1);
+  });
+
+  test("a deadline moves without a mouse", async ({ page }) => {
+    const title = `E2E Move ${Date.now()}`;
+    await page.click("button:has-text('Нове зобов\\'язання')");
+    await page.fill("#commitment-title", title);
+    await page.fill("#commitment-deadline", "2098-03-10T09:30");
+    await page.click("button[type='submit']:has-text('Зберегти')");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.goto(`${BASE}/uk/commitments`);
+    await page.getByRole("button", { name: title }).press("Enter");
+    await page.getByRole("button", { name: "Перенести на тиждень" }).press("Enter");
+    await expect(page.getByRole("dialog")).toContainText(/17 бер\S* 2098, 09:30/);
   });
 
   test("Validation: empty title shows error", async ({ page }) => {

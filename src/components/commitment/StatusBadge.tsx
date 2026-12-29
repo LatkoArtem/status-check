@@ -4,23 +4,18 @@ import { useTranslations } from "next-intl";
 import { type CommitmentStatus } from "~/server/db/schema";
 import { cn } from "~/lib/utils";
 
-const STATUS_CLASSES: Record<CommitmentStatus, string> = {
-  to_check: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
-  expired: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20",
-  done: "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20",
-  not_actual: "bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/20",
-  ideas_backlog: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
-};
-
-// White text on each of these has a contrast of at least 4.5:1 in the calendar.
+/** The values are in globals.css, for both themes. */
 export const STATUS_COLORS: Record<CommitmentStatus, string> = {
-  to_check: "#2563eb",
-  expired: "#dc2626",
-  done: "#15803d",
-  not_actual: "#6b7280",
-  ideas_backlog: "#9333ea",
+  to_check: "var(--status-to-check)",
+  expired: "var(--status-expired)",
+  done: "var(--status-done)",
+  not_actual: "var(--status-not-actual)",
+  ideas_backlog: "var(--status-ideas-backlog)",
 };
 
+export const ALL_STATUSES = Object.keys(STATUS_COLORS) as CommitmentStatus[];
+
+/** The word carries the meaning, the dot repeats it in colour. */
 export function StatusBadge({
   status,
   className,
@@ -30,14 +25,19 @@ export function StatusBadge({
 }) {
   const t = useTranslations("commitment.statuses");
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium",
-        STATUS_CLASSES[status],
-        className,
-      )}
-    >
+    <span className={cn("inline-flex items-center gap-2 text-foreground", className)}>
+      <Dot color={STATUS_COLORS[status]} />
       {t(status)}
     </span>
+  );
+}
+
+export function Dot({ color }: { color: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="h-2.5 w-2.5 shrink-0 rounded-full"
+      style={{ backgroundColor: color }}
+    />
   );
 }

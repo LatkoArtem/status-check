@@ -21,6 +21,8 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
 
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: SuperJSON,
+  // The browser demo (src/demo) runs these routers in the page itself.
+  allowOutsideOfServer: process.env.NEXT_PUBLIC_DEMO === "1",
   errorFormatter({ shape, error }) {
     return {
       ...shape,
@@ -49,7 +51,9 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
     );
   }
   const result = await next();
-  console.log(`[tRPC] ${path} — ${Date.now() - start}ms`);
+  if (typeof window === "undefined") {
+    console.log(`[tRPC] ${path} — ${Date.now() - start}ms`);
+  }
   return result;
 });
 

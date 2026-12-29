@@ -5,13 +5,16 @@ import dynamic from "next/dynamic";
 import { useTranslations, useLocale } from "next-intl";
 import { format } from "date-fns";
 import { uk, enUS } from "date-fns/locale";
-import { Plus, CalendarDays } from "lucide-react";
+import { Plus } from "lucide-react";
 import { api } from "~/trpc/react";
 import { useFiltersStore } from "~/store/filters";
 import { useToast } from "~/store/toast";
 import { STATUS_COLORS } from "~/components/commitment/StatusBadge";
 import { CommitmentModal } from "~/components/commitment/CommitmentModal";
+import { NoCommitments } from "~/components/commitment/NoCommitments";
 import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
+import { LoadError } from "~/components/ui/Notice";
+import { groupOf, type Group } from "~/lib/deadline";
 import { CalendarFilters } from "./CalendarFilters";
 import type { EventClickArg, EventDropArg } from "@fullcalendar/core";
 import type { DateClickArg } from "@fullcalendar/interaction";
@@ -24,14 +27,9 @@ const FullCalendarComponent = dynamic(
 
 function CalendarSkeleton() {
   return (
-    <div className="flex-1 animate-pulse rounded-lg bg-muted" />
+    <div className="min-h-96 flex-1 animate-pulse rounded-lg bg-muted" />
   );
 }
-
-type ModalState =
-  | { isOpen: false }
-  | { isOpen: true; mode: "create"; defaultDate?: Date }
-  | { isOpen: true; mode: "view" | "edit"; commitmentId: string };
 
 interface PendingDrop {
   id: string;
@@ -47,7 +45,8 @@ export function CalendarView() {
   const dateFnsLocale = locale === "uk" ? uk : enUS;
   const toast = useToast();
   const { projectIds, checkerIds, statuses } = useFiltersStore();
-  const [modal, setModal] = useState<ModalState>({ isOpen: false });
+  // Which card is open: an existing commitment or a new one, on a chosen day or not.
+  const [card, setCard] = useState<{ id?: string; date?: Date } | null>(null);
   const [pendingDrop, setPendingDrop] = useState<PendingDrop | null>(null);
   // Cache the rendered commitments so we can look up the original deadline
   // (with original time-of-day) when the user drags to a new date.
@@ -156,7 +155,8 @@ export function CalendarView() {
     status: statuses.length ? statuses : undefined,
   };
 
-  const { data: commitments, refetch } = api.commitment.list.useQuery(
+  const { data: me } = api.user.me.useQuery();
+  const { data: commitments, isError, refetch } = api.commitment.list.useQuery(
     Object.keys(filters).some(
       (k) => filters[k as keyof typeof filters] !== undefined,
     )
@@ -185,11 +185,16 @@ export function CalendarView() {
     title: c.title,
     start: new Date(c.deadline),
     allDay: false,
-    backgroundColor: STATUS_COLORS[c.status],
+    display: "block",
+    // The server refuses to move what someone else added, so it cannot be dragged.
+    editable: me?.role === "admin" || me?.id === c.authorId,
+    backgroundColor: `color-mix(in srgb, ${STATUS_COLORS[c.status]} 16%, var(--card))`,
     borderColor: STATUS_COLORS[c.status],
-    textColor: "#ffffff",
-    extendedProps: { status: c.status },
+    textColor: "var(--foreground)",
+    classNames: groupOf(c) === "closed" ? ["closed"] : [],
+    extendedProps: { who: [c.executorName, c.projectName].filter(Boolean).join(" · ") },
   }));
+  const count = (group: Group) => commitments?.filter((c) => groupOf(c) === group).length ?? 0;
 
   // Preserve the original time-of-day when a drag changes only the date.
   // FullCalendar's `event.start` reflects the day the user dropped on; we
@@ -214,11 +219,11 @@ export function CalendarView() {
     document
       .querySelectorAll<HTMLElement>(".fc-popover .fc-popover-close")
       .forEach((btn) => btn.click());
-    setModal({ isOpen: true, mode: "view", commitmentId: arg.event.id });
+    setCard({ id: arg.event.id });
   }, []);
 
   const handleDateClick = useCallback((arg: DateClickArg) => {
-    setModal({ isOpen: true, mode: "create", defaultDate: arg.date });
+    setCard({ date: arg.date });
   }, []);
 
   const handleEventDrop = useCallback(
@@ -263,49 +268,39 @@ export function CalendarView() {
     setPendingDrop(null);
   };
 
-  const closeModal = useCallback(() => setModal({ isOpen: false }), []);
-
-  const handleSuccess = useCallback(() => {
-    void refetch();
-  }, [refetch]);
-
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
-      {/* Toolbar */}
+    <div className="flex flex-1 flex-col gap-4 p-4 md:h-[calc(100dvh-3.5rem)] md:min-h-[52rem] md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold text-foreground">
-          {t("calendar.title")}
-        </h1>
-        <button
-          onClick={() => setModal({ isOpen: true, mode: "create" })}
-          className="flex h-8 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          <Plus className="h-4 w-4" />
+        <div>
+          <h1 className="text-2xl font-semibold">{t("calendar.title")}</h1>
+          <p className="min-h-6 text-muted-foreground">
+            {commitments && t("calendar.summary", { overdue: count("overdue"), soon: count("soon") })}
+          </p>
+        </div>
+        <button onClick={() => setCard({})} className="btn btn-primary max-sm:w-full">
+          <Plus className="h-4 w-4" aria-hidden="true" />
           {t("calendar.newCommitment")}
         </button>
       </div>
 
-      {/* Filters */}
       <CalendarFilters />
 
-      {/* Inline empty-state hint — sits above the calendar instead of
-          covering it, so events are never hidden by the overlay. */}
-      {commitments?.length === 0 && (
-        <div className="flex items-center gap-2 rounded-md border border-dashed border-border bg-card px-3 py-2 text-xs text-muted-foreground">
-          <CalendarDays className="h-4 w-4 opacity-50" />
-          <span>{t("calendar.empty")}</span>
+      {/* The calendar stays under the message: a day can be clicked at any time. */}
+      {commitments?.length === 0 && <NoCommitments />}
+
+      {isError ? (
+        <LoadError onRetry={() => void refetch()} />
+      ) : (
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card">
+          <FullCalendarComponent
+            events={events}
+            onEventClick={handleEventClick}
+            onDateClick={handleDateClick}
+            onEventDrop={handleEventDrop}
+          />
         </div>
       )}
-
-      {/* Calendar */}
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-card">
-        <FullCalendarComponent
-          events={events}
-          onEventClick={handleEventClick}
-          onDateClick={handleDateClick}
-          onEventDrop={handleEventDrop}
-        />
-      </div>
+      <p className="hidden text-sm text-muted-foreground md:block">{t("commitment.hint")}</p>
 
       {/* Drag&drop deadline confirmation */}
       <ConfirmDialog
@@ -313,33 +308,20 @@ export function CalendarView() {
         title={t("calendar.dropConfirmTitle")}
         description={
           pendingDrop
-            ? `${pendingDrop.title}\n${format(pendingDrop.oldDeadline, "dd MMM yyyy", { locale: dateFnsLocale })} → ${format(pendingDrop.newDeadline, "dd MMM yyyy", { locale: dateFnsLocale })}`
+            ? `${pendingDrop.title}\n${format(pendingDrop.oldDeadline, "d MMM yyyy", { locale: dateFnsLocale })} → ${format(pendingDrop.newDeadline, "d MMM yyyy", { locale: dateFnsLocale })}`
             : undefined
         }
-        confirmLabel={t("common.confirm")}
-        cancelLabel={t("common.cancel")}
         isPending={updateDeadline.isPending}
         onConfirm={acceptDrop}
         onCancel={cancelDrop}
       />
 
-      {/* Modal */}
-      {modal.isOpen && modal.mode === "create" && (
+      {card && (
         <CommitmentModal
-          isOpen
-          onClose={closeModal}
-          mode="create"
-          defaultDate={modal.defaultDate}
-          onMutationSuccess={handleSuccess}
-        />
-      )}
-      {modal.isOpen && (modal.mode === "view" || modal.mode === "edit") && (
-        <CommitmentModal
-          isOpen
-          onClose={closeModal}
-          mode={modal.mode}
-          commitmentId={modal.commitmentId}
-          onMutationSuccess={handleSuccess}
+          key={card.id}
+          commitmentId={card.id}
+          defaultDate={card.date}
+          onClose={() => setCard(null)}
         />
       )}
     </div>

@@ -12,9 +12,9 @@ const ICON = {
 };
 
 const STYLE = {
-  success: "border-green-500/30 text-green-400",
-  error: "border-red-500/30 text-red-400",
-  warning: "border-orange-500/30 text-orange-400",
+  success: "text-status-done",
+  error: "text-status-expired",
+  warning: "text-dust",
 };
 
 export function Toaster() {
@@ -25,7 +25,7 @@ export function Toaster() {
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-[200] flex flex-col gap-2 pointer-events-none"
+      className="toaster pointer-events-none fixed inset-x-4 bottom-20 z-[200] flex flex-col items-end gap-2 md:bottom-4"
       role="region"
       aria-live="polite"
       aria-label={tr("notifications.title")}
@@ -37,20 +37,20 @@ export function Toaster() {
             key={t.id}
             role={t.type === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto flex min-w-[260px] max-w-xs items-center gap-3 rounded-lg border bg-card px-4 py-3 shadow-xl animate-toast",
+              "pointer-events-auto flex min-w-[260px] max-w-sm items-center gap-3 rounded-lg border border-input bg-popover py-1 pl-4 pr-1 shadow-xl animate-toast",
               STYLE[t.type],
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <p className="flex-1 text-sm font-medium text-foreground">
+            <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <p className="flex-1 font-medium text-foreground">
               {t.title}
             </p>
             <button
               onClick={() => remove(t.id)}
               aria-label={tr("common.close")}
-              className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+              className="btn-icon"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         );

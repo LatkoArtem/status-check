@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "~/i18n/navigation";
 import { field, useHydrated } from "~/hooks/use-auth-form";
 import { createClient } from "~/lib/supabase/client";
+import { AuthField, FormError } from "./AuthField";
 
 export function RegisterForm() {
   const t = useTranslations("auth");
@@ -75,101 +76,23 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {error && (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
-          {error}
-        </div>
-      )}
-
-      <div className="space-y-1.5">
-        <label
-          htmlFor="name"
-          className="block text-sm font-medium text-foreground"
-        >
-          {t("name")}
-        </label>
-        <input
-          id="name"
-          type="text"
-          required
-          autoComplete="name"
-          placeholder={t("namePlaceholder")}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <label
-          htmlFor="email"
-          className="block text-sm font-medium text-foreground"
-        >
-          {t("email")}
-        </label>
-        <input
-          id="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="you@example.com"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <label
-          htmlFor="password"
-          className="block text-sm font-medium text-foreground"
-        >
-          {t("password")}
-        </label>
-        <input
-          id="password"
-          type="password"
-          required
-          autoComplete="new-password"
-          placeholder="••••••••"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <label
-          htmlFor="confirmPassword"
-          className="block text-sm font-medium text-foreground"
-        >
-          {t("confirmPassword")}
-        </label>
-        <input
-          id="confirmPassword"
-          type="password"
-          required
-          autoComplete="new-password"
-          placeholder="••••••••"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
+      <h2 className="text-xl font-semibold">{t("registerSubtitle")}</h2>
+      {error && <FormError>{error}</FormError>}
+      <AuthField id="name" type="text" label={t("name")} autoComplete="name" placeholder={t("namePlaceholder")} />
+      <AuthField id="email" type="email" label={t("email")} autoComplete="email" placeholder="you@example.com" />
+      <AuthField id="password" type="password" label={t("password")} autoComplete="new-password" />
+      <AuthField id="confirmPassword" type="password" label={t("confirmPassword")} autoComplete="new-password" />
       <button
         type="submit"
         disabled={!ready || loading}
         aria-busy={loading}
-        className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary min-h-12 w-full"
       >
         {loading ? t("register") + "…" : t("register")}
       </button>
-
-      <p className="text-center text-sm text-muted-foreground">
-        <Link
-          href="/login"
-          className="underline underline-offset-4 hover:text-foreground"
-        >
-          {t("hasAccount")}
-        </Link>
-      </p>
+      <Link href="/login" className="btn w-full">
+        {t("hasAccount")}
+      </Link>
     </form>
   );
 }
