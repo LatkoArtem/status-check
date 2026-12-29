@@ -62,7 +62,7 @@ test.describe("Settings — admin", () => {
 
   test("admin can change another user's role", async ({ page }) => {
     // Role selects are scoped by their aria-label.
-    const select = page.locator("select[aria-label='Змінити роль']").first();
+    const select = page.locator("select[aria-label^='Змінити роль']").first();
     await expect(select).toBeVisible();
     const original = await select.inputValue();
     const next = original === "admin" ? "member" : "admin";

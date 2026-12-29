@@ -7,27 +7,31 @@
 
 Tracks team commitments and deadlines on a shared calendar. It is for small teams where one person does the work and another one checks that it is done. The person who added the commitment, or an admin, then marks it as done.
 
-It starts with one command, needs no keys and opens with an invented demo team. The interface is in English and Ukrainian.
+**[Open the live demo](https://latkoartem.github.io/status-check/en/login/)** and choose an administrator or a team member. There is nothing to sign up for: the same API and a PostgreSQL database start inside your browser tab, with an invented team. A reload brings the first data back.
 
-The website in the About section of this repository is an online copy. It has no demo accounts, so the easiest way to look around is to start the app on your computer.
+The interface is in English and Ukrainian. The full app starts on your computer with one command and needs no keys.
 
-<img src="assets/screens/calendar.webp" alt="Month calendar with commitments of the demo team, each with a dot in the colour of its status, and filters by project, checker and status above it" width="100%">
+<img src="assets/screens/calendar.webp" alt="Month calendar of the demo team. Each commitment has its time and a line in the colour of its status, done ones are crossed out. Above it: 2 overdue, 6 due in the next 7 days, and filters by project, checker and status" width="100%">
 
 <img src="assets/divider.webp" alt="" width="100%">
 
 ## What you can do with it
 
 - Give a commitment an executor, a checker, a project and a deadline with a time.
-- See deadlines by month, by week or as a list, and drag one to another day.
+- See deadlines by month, by week or as a list, and drag one to another day. Without a mouse, two buttons in the card move the deadline by a day or by a week.
 - Follow the status. A new commitment is open and starts as "to check". After that it can be done, expired, not relevant or an idea for the backlog. A job in the database marks overdue ones as expired every 5 minutes. A new deadline opens them again.
 - Filter by project, checker and status. The filters stay after a reload.
 - Get a notification when someone assigns you, when someone changes the status, and less than 24 hours before a deadline if you are the executor or the checker. The automatic changes to expired and back send none. With a [Resend](https://resend.com) key the same messages go out by email, in Ukrainian.
 
-<img src="assets/screens/commitment.webp" alt="Card of one commitment: status, deadline, description, project, executor, checker, author and a button that changes the status" width="100%">
+<img src="assets/screens/commitment.webp" alt="Card of one commitment: description, deadline, status, executor, checker, project and author, a list that changes the status and two buttons that move the deadline" width="100%">
 
-The same commitments as a table:
+The list puts what needs attention first: overdue, the next 7 days, later, ideas, closed.
 
-<img src="assets/screens/list.webp" alt="Table of commitments with status, deadline, project, executor and checker" width="100%">
+<img src="assets/screens/list.webp" alt="Table of commitments in groups. Overdue has 2, the next 7 days have 6. Each row has a deadline, status, executor, checker and project" width="100%">
+
+On a phone the calendar opens as a list of the week, and the menu is at the bottom:
+
+<img src="assets/screens/phone.webp" alt="Three phone screens: the week as a list, the commitments in groups, and the card of one commitment" width="100%">
 
 Two roles decide who can change what:
 
@@ -36,7 +40,7 @@ Two roles decide who can change what:
 | See all commitments, create new ones | yes | yes |
 | Edit, delete or set the status of what you created | yes | yes |
 | Edit, delete or set the status of what someone else created | no | yes |
-| Manage projects and roles | no | yes |
+| Manage projects and roles, see the email addresses of the team | no | yes |
 
 Being the executor or the checker gives no extra permissions: they see the commitment and get its notifications.
 
@@ -62,6 +66,7 @@ flowchart LR
 | Sign-in | Supabase Auth | `src/lib/supabase`, `src/middleware.ts` |
 | Scheduled jobs | pg_cron | `supabase/migrations`, `docker/migrate.sh` |
 | Emails | React Email, Resend | `src/emails`, `src/lib/email.ts` |
+| Demo without a server | the same API and migrations on PGlite, PostgreSQL in WebAssembly | `src/demo`, `next.config.ts` |
 
 ## Run it
 
@@ -73,7 +78,7 @@ cd status-check
 docker compose up --build
 ```
 
-Open http://localhost:3000/en. The sign-in page has two buttons that fill in a demo account:
+Open http://localhost:3000/en. The sign-in page has two buttons that open the app with a demo account:
 
 | Role | Email | Password |
 |---|---|---|
@@ -127,18 +132,20 @@ If you changed `APP_PORT`, put the address in front: `BASE_URL=http://localhost:
 
 The browser tests leave their own people, projects and commitments in the demo data. To get the clean demo back, run `docker compose down -v` and start the app again.
 
-GitHub Actions runs both sets together with the linter, the type check and the build. [This run](https://github.com/LatkoArtem/status-check/actions/runs/51929452299) passed 19 API tests and 331 browser checks: 66 tests in five combinations of browser and screen size, plus one that prepares the accounts.
+GitHub Actions runs both sets together with the linter, the type check and the build. [This run](https://github.com/LatkoArtem/status-check/actions/runs/52596687225) passed 23 API tests and 341 browser checks: 68 tests in five combinations of browser and screen size, plus one that prepares the accounts.
 
 What was checked and how:
 
 - The app in Docker with the demo data: in a browser and with all tests.
 - Emails: only against a local stub server. None was sent through Resend.
-- The online copy, a hosted Supabase project and instant updates of the notification bell: not checked. In Docker the bell asks for news every 30 seconds.
+- The demo: in a browser at four widths from 360 to 1440 px, with an accessibility check (axe) on every page and window.
+- A hosted Supabase project and instant updates of the notification bell: not checked. In Docker the bell asks for news every 30 seconds.
 
 ## What it does not do yet
 
 - The checker cannot mark the work as done. Only the author or an admin can.
-- Every signed-in person sees all commitments and the email addresses of the team. There are no separate teams.
+- Every signed-in person sees all commitments. There are no separate teams.
+- Anyone who can open the sign-in page can also register. For a closed team, turn new sign-ups off: in Supabase under Authentication, in Docker with `GOTRUE_DISABLE_SIGNUP`.
 - There is no password recovery and no email confirmation in the interface.
 - Emails are in Ukrainian only and show the deadline in one time zone for the whole team: `Europe/Kyiv`, or the one in `APP_TIMEZONE`.
 - On a hosted Supabase project the hourly reminder job has to be created by hand. `docker/migrate.sh` shows the command.

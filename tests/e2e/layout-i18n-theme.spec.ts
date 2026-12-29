@@ -44,32 +44,25 @@ test.describe("Layout — sidebar + header", () => {
   });
 });
 
-test.describe("Layout — mobile sidebar", () => {
+test.describe("Layout — phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test.beforeEach(async ({ page }) => {
+  test("the menu is at the bottom and never covered", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
+    const link = page.locator("aside").getByRole("link", { name: "Зобов'язання" });
+    const box = (await link.boundingBox())!;
+    expect(box.y + box.height).toBeGreaterThan(840);
+    await link.click();
+    await expect(page).toHaveURL(/\/uk\/commitments/);
+    await expect(link).toHaveAttribute("aria-current", "page");
   });
 
-  test("sidebar is hidden by default", async ({ page }) => {
-    const sidebar = page.locator("aside").first();
-    // It has -translate-x-full class when closed (off-screen)
-    await expect(sidebar).toHaveClass(/-translate-x-full/);
-  });
-
-  test("hamburger opens sidebar; backdrop click closes", async ({ page }) => {
-    const hamburger = page.locator(
-      "button[aria-label='Відкрити меню'], button[aria-label='Open menu']",
-    );
-    await expect(hamburger).toBeVisible();
-    await hamburger.click();
-    const sidebar = page.locator("aside").first();
-    await expect(sidebar).toHaveClass(/translate-x-0/);
-    // Backdrop click — click near the top-right where the sidebar doesn't cover.
-    await page.locator(".fixed.inset-0.z-30").click({
-      position: { x: page.viewportSize()!.width - 20, y: 100 },
-    });
-    await expect(sidebar).toHaveClass(/-translate-x-full/);
+  test("nothing is wider than the screen", async ({ page }) => {
+    for (const path of ["calendar", "commitments", "settings"]) {
+      await page.goto(`${BASE}/uk/${path}`);
+      await page.locator(".fc-list, table").first().waitFor();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    }
   });
 });
 
@@ -114,7 +107,7 @@ test.describe("Theme toggle", () => {
 test.describe("Notifications bell", () => {
   test("bell is visible and opens dropdown", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
-    const bell = page.locator("button[aria-label='Сповіщення'], button[aria-label='Notifications']");
+    const bell = page.locator("button[aria-label^='Сповіщення']");
     await expect(bell).toBeVisible();
     await bell.click();
     await expect(page.locator("text=Сповіщення").first()).toBeVisible();
@@ -122,10 +115,10 @@ test.describe("Notifications bell", () => {
 
   test("empty state renders when no notifications", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
-    await page.click("button[aria-label='Сповіщення'], button[aria-label='Notifications']");
+    await page.click("button[aria-label^='Сповіщення']");
     // Either notifications exist OR the empty state shows
-    const noNotifs = page.locator("text=Немає сповіщень");
-    const list = page.locator("button[aria-label='Сповіщення'] + div button").first();
+    const noNotifs = page.locator("text=Сповіщень ще немає");
+    const list = page.locator("button[aria-label^='Сповіщення'] + div button").first();
     await expect(noNotifs.or(list)).toBeVisible();
   });
 });

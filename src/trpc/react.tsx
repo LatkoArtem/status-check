@@ -34,6 +34,11 @@ export function TRPCReactProvider({ children }: { children: React.ReactNode }) {
         httpBatchLink({
           transformer: SuperJSON,
           url: getBaseUrl() + "/api/trpc",
+          // On GitHub Pages there is no server: src/demo answers in the browser.
+          ...(process.env.NEXT_PUBLIC_DEMO === "1" && {
+            fetch: async (url, init) =>
+              (await import("~/demo/server")).answer(new Request(url, init as RequestInit)),
+          }),
           headers() {
             const headers = new Headers();
             headers.set("x-trpc-source", "nextjs-react");

@@ -107,6 +107,12 @@ export async function ensureLoggedIn(
   }
 }
 
+/** On a phone the filters are behind a button. */
+export async function openFilters(page: Page) {
+  const toggle = page.getByRole("button", { name: /^Фільтри/ });
+  if (await toggle.isVisible()) await toggle.click();
+}
+
 /** Holds back the first answer that contains `procedure` until release() is called. */
 export async function holdFirstAnswer(page: Page, procedure: string) {
   let release = () => {};

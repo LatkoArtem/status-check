@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE, holdFirstAnswer } from "./helpers";
+import { BASE, holdFirstAnswer, openFilters } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
@@ -54,9 +54,10 @@ test.describe("Commitments list page", () => {
   test("filter pill restricts list", async ({ page }) => {
     await expect(page.locator(`text=${sharedTitle}`)).toBeVisible();
     // Toggle "Виконано" — our commitment is to_check so it should disappear
+    await openFilters(page);
     await page.click("button:has-text('Виконано')");
     await expect(page.locator(`text=${sharedTitle}`)).toHaveCount(0);
-    await page.click("button:has-text('Очистити фільтри')");
+    await page.locator("button:has-text('Очистити фільтри')").first().click();
     await expect(page.locator(`text=${sharedTitle}`)).toBeVisible();
   });
 

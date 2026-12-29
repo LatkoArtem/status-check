@@ -93,6 +93,38 @@ describe("permissions", () => {
   });
 });
 
+describe("email addresses", () => {
+  test("only an admin gets them from the API", async () => {
+    await create({ responsibleExecutorId: PEOPLE.author });
+    const member = as("author");
+    const answers = [
+      await member.user.listAll(),
+      await member.commitment.list(),
+      await member.project.list(),
+    ];
+    assert.ok(!JSON.stringify(answers).includes("@test.example"));
+    assert.equal((await member.user.me())!.email, "author@test.example");
+    assert.ok((await as("admin").user.list()).every((u) => u.email.endsWith("@test.example")));
+  });
+
+  test("nobody gets them through the Supabase REST API", async () => {
+    // PostgREST runs queries as these roles.
+    for (const [role, sql, allowed] of [
+      ["authenticated", "SELECT name, role FROM profiles", true],
+      ["authenticated", "SELECT email FROM profiles", false],
+      ["authenticated", "SELECT * FROM profiles", false],
+      ["anon", "SELECT name FROM profiles", false],
+    ] as const) {
+      await pg.transaction(async (tx) => {
+        await tx.exec(`SET LOCAL ROLE ${role}`);
+        if (allowed) assert.equal((await tx.query(sql)).rows.length, 4);
+        else await assert.rejects(tx.query(sql), /permission denied/);
+        await tx.rollback();
+      });
+    }
+  });
+});
+
 describe("deadline and status", () => {
   test("a commitment created in the past is expired at once", async () => {
     assert.equal((await create())!.status, "to_check");

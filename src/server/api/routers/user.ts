@@ -29,7 +29,8 @@ export const userRouter = createTRPCRouter({
     return db.query.profiles.findMany({
       // Two people can have the same name, and the order must not jump.
       orderBy: (p, { asc }) => [asc(p.name), asc(p.email)],
-      columns: { id: true, name: true, email: true, avatarUrl: true },
+      // No email here: only an admin sees the addresses, in `list`.
+      columns: { id: true, name: true, avatarUrl: true },
     });
   }),
 

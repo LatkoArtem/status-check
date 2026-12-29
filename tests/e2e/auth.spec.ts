@@ -12,7 +12,7 @@ test.describe("Auth — public pages", () => {
 
   test("login page renders all controls (en)", async ({ page }) => {
     await gotoLogin(page, "en");
-    await expect(page).toHaveTitle("Welcome back — Status Check");
+    await expect(page).toHaveTitle("Sign in — Status Check");
     await expect(page.locator("input#email")).toBeVisible();
     await expect(page.locator("input#password")).toBeVisible();
     await expect(page.locator("button[type='submit']")).toBeVisible();

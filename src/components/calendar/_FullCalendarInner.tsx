@@ -7,6 +7,7 @@ import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
 import ukLocale from "@fullcalendar/core/locales/uk";
 import enGbLocale from "@fullcalendar/core/locales/en-gb";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type {
   EventClickArg,
@@ -34,26 +35,30 @@ export default function FullCalendarInner({
   // FullCalendar localize "+ще N", "Увесь день", "Немає подій для
   // відображення", "Тиж", weekday names, etc.
   const fcLocale = locale === "uk" ? ukLocale : enGbLocale;
+  // Seven columns do not fit names on a phone, so it starts with the list.
+  const [phone] = useState(() => window.matchMedia("(max-width: 767px)").matches);
 
-  // Give every event a 30-minute visible duration so they tile nicely in the
-  // week view instead of collapsing to invisible-thin lines.
+  // Half an hour long, so that the week view has something to draw. It ends on the
+  // same day: a deadline at 23:50 must not appear on the next one too.
   const eventsWithDuration: EventInput[] = events.map((e) => {
-    const start = e.start instanceof Date ? e.start : new Date(e.start as string);
-    const end = new Date(start.getTime() + 30 * 60 * 1000);
-    return { ...e, end };
+    const start = e.start as Date;
+    const midnight = new Date(start).setHours(24, 0, 0, 0);
+    return { ...e, end: new Date(Math.min(start.getTime() + 30 * 60 * 1000, midnight)) };
   });
 
   return (
-    <div className="h-full p-2 [&_.fc]:h-full">
+    <div className="p-3 md:h-full [&_.fc]:h-full">
       <FullCalendar
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-        initialView="dayGridMonth"
+        initialView={phone ? "listWeek" : "dayGridMonth"}
         locale={fcLocale}
         firstDay={1}
         headerToolbar={{
-          left: "prev,next today",
-          center: "title",
-          right: "dayGridMonth,timeGridWeek,listWeek",
+          left: phone ? "title" : "prev,next today",
+          center: phone ? "" : "title",
+          right: phone
+            ? "prev,next today listWeek,dayGridMonth"
+            : "dayGridMonth,timeGridWeek,listWeek",
         }}
         buttonText={{
           today: t("today"),
@@ -62,14 +67,21 @@ export default function FullCalendarInner({
           list: t("list"),
         }}
         events={eventsWithDuration}
-        editable
         eventStartEditable
         eventDurationEditable={false}
         selectable
         eventClick={onEventClick}
         dateClick={onDateClick}
         eventDrop={onEventDrop}
-        height="100%"
+        height={phone ? "auto" : "100%"}
+        eventContent={(arg) => (
+          <span className="block min-w-0">
+            {/* The list has its own column for the time. */}
+            {!arg.view.type.startsWith("list") && <span className="when">{arg.timeText} </span>}
+            <span className="what" title={arg.event.title}>{arg.event.title}</span>
+            <span className="who">{arg.event.extendedProps.who}</span>
+          </span>
+        )}
         // Month view — keep 2 inline; the rest collapse into the +more popover
         // (which scrolls if there are more than ~5).
         dayMaxEvents={2}
@@ -79,6 +91,21 @@ export default function FullCalendarInner({
         // month view uses.
         slotEventOverlap={false}
         eventMaxStack={4}
+        // Tall enough for the time and a title.
+        eventMinHeight={42}
+        // A deadline is one moment: its end exists only for the height above.
+        displayEventEnd={false}
+        // Only the weeks of this month, so that they are taller.
+        fixedWeekCount={false}
+        // What the markup of FullCalendar lacks for a screen reader.
+        datesSet={() =>
+          document.querySelectorAll(".fc-icon").forEach((icon) => {
+            icon.removeAttribute("role");
+            icon.setAttribute("aria-hidden", "true");
+          })
+        }
+        dayCellDidMount={({ el }) => el.removeAttribute("aria-labelledby")}
+        moreLinkDidMount={({ el }) => el.setAttribute("role", "button")}
         nowIndicator
         eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
         slotLabelFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}

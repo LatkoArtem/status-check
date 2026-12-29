@@ -127,16 +127,13 @@ export const commitmentRouter = createTRPCRouter({
           updatedAt: commitments.updatedAt,
           authorId: commitments.authorId,
           authorName: author.name,
-          authorEmail: author.email,
           projectId: commitments.projectId,
           projectName: projects.name,
           projectColor: projects.color,
           responsibleExecutorId: commitments.responsibleExecutorId,
           executorName: executor.name,
-          executorEmail: executor.email,
           responsibleCheckerId: commitments.responsibleCheckerId,
           checkerName: checker.name,
-          checkerEmail: checker.email,
         })
         .from(commitments)
         .leftJoin(author, eq(commitments.authorId, author.id))
@@ -162,16 +159,13 @@ export const commitmentRouter = createTRPCRouter({
           updatedAt: commitments.updatedAt,
           authorId: commitments.authorId,
           authorName: author.name,
-          authorEmail: author.email,
           projectId: commitments.projectId,
           projectName: projects.name,
           projectColor: projects.color,
           responsibleExecutorId: commitments.responsibleExecutorId,
           executorName: executor.name,
-          executorEmail: executor.email,
           responsibleCheckerId: commitments.responsibleCheckerId,
           checkerName: checker.name,
-          checkerEmail: checker.email,
         })
         .from(commitments)
         .leftJoin(author, eq(commitments.authorId, author.id))

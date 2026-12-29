@@ -1,47 +1,35 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { LogOut, Menu } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Controls } from "./Controls";
 import { ThemeToggle } from "./ThemeToggle";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NotificationBell } from "~/components/notifications/NotificationBell";
 import { api } from "~/trpc/react";
-import { useUiStore } from "~/store/ui";
+import { useRouter } from "~/i18n/navigation";
+import { Logo } from "./Logo";
 
 export function Header() {
   const locale = useLocale();
   const t = useTranslations();
   const { data: user } = api.user.me.useQuery();
-  const { toggleSidebar } = useUiStore();
+  const router = useRouter();
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-4">
-      {/* Mobile hamburger */}
-      <Controls>
-        <button
-          onClick={toggleSidebar}
-          aria-label={t("layout.openMenu")}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground md:hidden"
-        >
-          <Menu className="h-4 w-4" />
-        </button>
-      </Controls>
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-4">
+      <div className="min-w-0 flex-1 md:invisible">
+        <Logo />
+      </div>
 
-      <div className="flex-1" />
-
-      <div className="flex items-center gap-1">
+      <div className="flex items-center">
         {/* Left of the buttons: it loads later and must not move them. */}
         {user && (
-          <div className="mr-2 hidden max-w-[140px] flex-col items-end leading-tight sm:flex">
-            <span className="truncate text-sm text-muted-foreground">
-              {user.name}
+          <div className="mr-3 hidden max-w-60 flex-col items-end leading-tight sm:flex">
+            <span className="max-w-full truncate text-sm">{user.name}</span>
+            <span className="text-xs text-muted-foreground">
+              {t(`settings.role.${user.role}`)}
             </span>
-            {user.role === "admin" && (
-              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                {t("settings.role.admin")}
-              </span>
-            )}
           </div>
         )}
         <Controls>
@@ -49,7 +37,6 @@ export function Header() {
           <ThemeToggle />
           <NotificationBell userId={user?.id} />
         </Controls>
-        <div className="mx-2 h-4 w-px bg-border" />
         {/*
           Server-side signout: posts to /api/signout which clears cookies via
           @supabase/ssr and returns a 303 redirect to /login. Doing it on the
@@ -58,13 +45,21 @@ export function Header() {
           causing /login to bounce right back to /calendar.
           Outside <Controls>: it works before the page is ready.
         */}
-        <form action={`/api/signout?locale=${locale}`} method="post">
+        <form
+          action={`/api/signout?locale=${locale}`}
+          method="post"
+          onSubmit={(e) => {
+            if (process.env.NEXT_PUBLIC_DEMO !== "1") return;
+            e.preventDefault();
+            router.push("/login");
+          }}
+        >
           <button
             type="submit"
             aria-label={t("auth.logout")}
-            className="ml-1 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+            className="btn-icon"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-5 w-5" />
           </button>
         </form>
       </div>

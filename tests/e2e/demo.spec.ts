@@ -5,11 +5,10 @@ test.describe("Demo data", () => {
   test("the sign-in page offers the demo admin, who sees the demo team", async ({ page }) => {
     const release = await holdScripts(page);
     await page.goto(`${BASE}/en/login`, { waitUntil: "commit" });
-    const fillIn = page.getByRole("button", { name: "Administrator" });
-    await expect(fillIn).toBeDisabled();
+    const open = page.getByRole("button", { name: "Open as administrator" });
+    await expect(open).toBeDisabled();
     release();
-    await fillIn.click();
-    await page.locator("button[type='submit']").click();
+    await open.click();
     await expect(page).toHaveURL(/\/en\/calendar/, { timeout: 30_000 });
     await page.goto(`${BASE}/en/commitments`);
     await expect(page.locator("tr", { hasText: "Sign the office lease" })).toBeVisible();

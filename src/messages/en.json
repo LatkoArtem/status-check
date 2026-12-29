@@ -1,18 +1,13 @@
 {
   "common": {
     "loading": "Loading...",
-    "error": "Error",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
-    "create": "Create",
     "close": "Close",
     "confirm": "Confirm",
-    "search": "Search...",
-    "noData": "No data",
     "clearFilters": "Clear filters",
-    "actions": "Actions",
     "appDescription": "Tracks team commitments and deadlines on a shared calendar."
   },
   "auth": {
@@ -24,13 +19,12 @@
     "confirmPassword": "Confirm Password",
     "name": "Full Name",
     "namePlaceholder": "Ivan Petrenko",
-    "forgotPassword": "Forgot password?",
-    "noAccount": "Don't have an account? Sign Up",
-    "hasAccount": "Already have an account? Sign In",
-    "loginTitle": "Welcome back",
-    "loginSubtitle": "Enter your credentials to sign in",
+    "noAccount": "Create an account",
+    "hasAccount": "I already have an account",
+    "loginTitle": "Sign in",
+    "loginSubtitle": "Sign in with your account",
     "registerTitle": "Create an account",
-    "registerSubtitle": "Fill in the form to register",
+    "registerSubtitle": "Create an account",
     "errors": {
       "invalidEmail": "Invalid email format",
       "passwordTooShort": "Minimum 8 characters",
@@ -41,11 +35,18 @@
       "emailAlreadyExists": "An account with this email already exists. Try signing in."
     },
     "demo": {
-      "title": "Demo: an invented team",
-      "hint": "Pick an account, then sign in.",
-      "admin": "Administrator",
-      "member": "Member"
-    }
+      "title": "Look around with an invented team",
+      "hint": "Four people, three projects, eighteen commitments. No sign-up.",
+      "admin": "Open as administrator",
+      "member": "Open as team member",
+      "opening": "Opening…",
+      "failed": "The demo did not open. Reload the page and try again.",
+      "roles": "An administrator changes everything, a member only what they added.",
+      "inTab": "This demo runs in your browser tab. Nothing is sent anywhere, and a reload brings the first data back.",
+      "elsewhere": "No account yet?",
+      "link": "Open the demo with an invented team"
+    },
+    "lead": "Who promised what, who checks it, and by when. One calendar for a small team."
   },
   "nav": {
     "calendar": "Calendar",
@@ -53,19 +54,19 @@
     "settings": "Settings"
   },
   "layout": {
-    "openMenu": "Open menu",
     "toggleTheme": "Toggle theme",
-    "switchLanguage": "Switch language"
+    "switchLanguage": "Switch language",
+    "menu": "Sections"
   },
   "calendar": {
     "title": "Calendar",
-    "newCommitment": "New Commitment",
-    "empty": "No commitments. Add your first one!",
+    "newCommitment": "New commitment",
     "today": "Today",
     "month": "Month",
     "week": "Week",
     "list": "List",
-    "dropConfirmTitle": "Move deadline?"
+    "dropConfirmTitle": "Move deadline?",
+    "summary": "{overdue} overdue · {soon} due in the next 7 days"
   },
   "commitment": {
     "title": "Title",
@@ -77,32 +78,44 @@
     "author": "Author",
     "status": "Status",
     "createdAt": "Created at",
-    "updatedAt": "Updated at",
     "statuses": {
-      "to_check": "To Check",
+      "to_check": "To check",
       "expired": "Expired",
       "done": "Done",
-      "not_actual": "Not Relevant",
-      "ideas_backlog": "Ideas / Backlog"
+      "not_actual": "Not relevant",
+      "ideas_backlog": "Ideas"
     },
     "created": "Commitment created",
     "updated": "Commitment updated",
     "deleted": "Commitment deleted",
     "statusChanged": "Status changed",
-    "deleteConfirm": "Are you sure? This action cannot be undone.",
+    "deleteConfirm": "Delete this commitment?",
     "noProject": "No project",
     "noExecutor": "Unassigned",
     "noChecker": "Unassigned",
     "titleRequired": "Title is required",
     "deadlineRequired": "Deadline is required",
-    "pastDeadlineWarning": "Deadline is in the past — commitment will be marked as expired",
-    "selectProject": "Select project",
-    "selectExecutor": "Select executor",
-    "selectChecker": "Select checker",
-    "selectStatus": "Select status",
+    "pastDeadlineWarning": "This moment has passed, so the commitment will be marked as expired.",
     "changeStatus": "Change status",
-    "newCommitment": "New Commitment",
-    "editCommitment": "Edit Commitment"
+    "newCommitment": "New commitment",
+    "editCommitment": "Edit commitment",
+    "deleteText": "It cannot be brought back.",
+    "people": "Who",
+    "moveDay": "Move by a day",
+    "moveWeek": "Move by a week",
+    "groups": {
+      "overdue": "Overdue",
+      "soon": "Next 7 days",
+      "later": "Later",
+      "ideas": "Ideas",
+      "closed": "Closed"
+    },
+    "none": {
+      "title": "No commitments yet",
+      "text": "Write down the first one: what has to be done, who does it, who checks it and by when.",
+      "filtered": "Nothing matches these filters"
+    },
+    "hint": "Click a day to add a commitment, drag one to move its deadline."
   },
   "project": {
     "title": "Projects",
@@ -112,10 +125,12 @@
     "created": "Project created",
     "updated": "Project updated",
     "deleted": "Project deleted",
-    "deleteConfirm": "Delete this project? This action cannot be undone.",
-    "newProject": "New Project",
-    "editProject": "Edit Project",
-    "noProjects": "No projects"
+    "deleteConfirm": "Delete this project?",
+    "newProject": "New project",
+    "editProject": "Edit project",
+    "noProjects": "No projects yet",
+    "deleteText": "Its commitments stay, without a project.",
+    "noProjectsText": "A project groups commitments and gives them a colour."
   },
   "filters": {
     "byProject": "Filter by project",
@@ -123,25 +138,24 @@
     "byStatus": "Filter by status",
     "allProjects": "All projects",
     "allCheckers": "All checkers",
-    "allStatuses": "All statuses"
+    "title": "Filters"
   },
   "notifications": {
     "title": "Notifications",
-    "markAsRead": "Mark as read",
     "markAllAsRead": "Mark all as read",
-    "noNotifications": "No notifications",
+    "noNotifications": "No notifications yet",
     "types": {
       "deadline_approaching": "Deadline approaching",
       "status_changed": "Status changed",
-      "assigned": "You've been assigned"
+      "assigned": "You have been assigned"
     }
   },
   "settings": {
     "title": "Settings",
     "users": "Users",
     "projects": "Projects",
-    "adminOnly": "Admin only",
-    "adminOnlyDesc": "This page is only accessible to administrators.",
+    "adminOnly": "Only for administrators",
+    "adminOnlyDesc": "An administrator manages people and projects here.",
     "role": {
       "admin": "Administrator",
       "member": "Member"
@@ -149,14 +163,13 @@
     "changeRole": "Change role",
     "roleChanged": "Role changed",
     "you": "You",
-    "name": "Name",
-    "email": "Email",
-    "userRole": "Role"
+    "userRole": "Role",
+    "person": "Person"
   },
   "errors": {
-    "generic": "Something went wrong",
-    "unauthorized": "Unauthorized",
-    "forbidden": "Forbidden",
-    "notFound": "Not found"
+    "generic": "It did not work. Try again.",
+    "loadFailed": "The list did not load",
+    "loadFailedText": "Check the connection and try again.",
+    "retry": "Try again"
   }
 }
