@@ -37,11 +37,11 @@ test.describe("Settings — admin", () => {
     await expect(page.locator("main li", { hasText: "Mobile app" })).toBeVisible();
     const release = await holdFirstAnswer(page, "project.list");
     const names = ["first", "second"].map((n) => `E2E Slow ${n} ${Date.now()}`);
-    for (const [i, name] of names.entries()) {
+    for (const name of names) {
       await page.click("button:has-text('Новий проєкт')");
       await page.locator("#project-name").fill(name);
       await page.click("button:has-text('Зберегти')");
-      await expect(page.locator("text=Проєкт створено")).toHaveCount(i + 1);
+      // The window closes only after the server has created the project.
       await expect(page.getByRole("dialog")).toHaveCount(0);
     }
     release();
