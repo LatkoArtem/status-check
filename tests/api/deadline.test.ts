@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { groupOf, movedDeadline } from "~/lib/deadline";
+import { dueIn, groupOf, movedDeadline } from "~/lib/deadline";
 
 const now = new Date(2026, 11, 29, 15, 30);
 
@@ -20,4 +20,14 @@ test("commitments are grouped by what needs attention first", () => {
   assert.equal(at("done", -3), "closed");
   assert.equal(at("not_actual", 3), "closed");
   assert.equal(at("ideas_backlog", 1), "ideas");
+});
+
+test("the distance to a deadline is counted in calendar days", () => {
+  const at = (day: number, hour: number) => dueIn(new Date(2026, 11, day, hour), now);
+  assert.deepEqual(at(26, 23), { key: "overdue", days: 3 });
+  assert.equal(at(29, 9).key, "overdueToday");
+  assert.equal(at(29, 23).key, "today");
+  // Less than 24 hours away, but already the next day.
+  assert.equal(at(30, 1).key, "tomorrow");
+  assert.deepEqual(at(31, 1), { key: "in", days: 2 });
 });

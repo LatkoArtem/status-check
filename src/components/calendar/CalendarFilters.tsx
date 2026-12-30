@@ -6,15 +6,18 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useFiltersStore } from "~/store/filters";
 import { api } from "~/trpc/react";
 import { type CommitmentStatus } from "~/server/db/schema";
-import { ALL_STATUSES, Dot, STATUS_COLORS } from "~/components/commitment/StatusBadge";
+import { ALL_STATUSES } from "~/components/commitment/Status";
+import { Search } from "~/components/layout/Search";
 import { cn } from "~/lib/utils";
 
-export function CalendarFilters() {
+/** Filters on the left, what belongs to the page itself (`children`) on the right. */
+export function CalendarFilters({ children }: { children?: React.ReactNode }) {
   const t = useTranslations();
   const {
     projectIds,
     checkerIds,
     statuses,
+    query,
     setProjectIds,
     setCheckerIds,
     setStatuses,
@@ -34,25 +37,24 @@ export function CalendarFilters() {
     setStatuses(statuses.includes(s) ? statuses.filter((x) => x !== s) : [...statuses, s]);
 
   return (
-    <div>
-      <button
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="btn w-full md:hidden"
-      >
-        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-        {t("filters.title")}
-        {active > 0 && ` (${active})`}
-      </button>
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="flex w-full gap-2 md:hidden">
+        <Search className="min-w-0 flex-1" />
+        <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn aria-expanded:bg-selected aria-expanded:text-selected-foreground">
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          {t("filters.title")}
+          {active > 0 && ` (${active})`}
+        </button>
+      </div>
 
-      <div className={cn("flex-wrap items-center gap-2 max-md:mt-2 md:flex", open ? "flex" : "hidden")}>
+      <div className={cn("flex-wrap items-center gap-2 max-md:w-full md:flex", open ? "flex" : "hidden")}>
         {/* The width of the lists is fixed: their options load later and must not
             move the buttons next to them. */}
         <select
           value={projectIds[0] ?? ""}
           onChange={(e) => setProjectIds(e.target.value ? [e.target.value] : [])}
           aria-label={t("filters.byProject")}
-          className="input w-full text-[0.9375rem] md:w-44"
+          className="input w-full md:w-40"
         >
           <option value="">{t("filters.allProjects")}</option>
           {projects?.map((p) => (
@@ -66,7 +68,7 @@ export function CalendarFilters() {
           value={checkerIds[0] ?? ""}
           onChange={(e) => setCheckerIds(e.target.value ? [e.target.value] : [])}
           aria-label={t("filters.byChecker")}
-          className="input w-full text-[0.9375rem] md:w-44"
+          className="input w-full md:w-44"
         >
           <option value="">{t("filters.allCheckers")}</option>
           {users?.map((u) => (
@@ -76,30 +78,29 @@ export function CalendarFilters() {
           ))}
         </select>
 
-        <div role="group" aria-label={t("filters.byStatus")} className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t("filters.byStatus")} className="flex flex-wrap gap-1">
           {ALL_STATUSES.map((s) => (
             <button
               key={s}
+              data-status={s}
               onClick={() => toggleStatus(s)}
               aria-pressed={statuses.includes(s)}
-              className={cn(
-                "btn text-sm",
-                statuses.includes(s) ? "border-foreground bg-primary/10" : "text-muted-foreground",
-              )}
+              className="btn btn-subtle px-2 md:px-2.5"
             >
-              <Dot color={STATUS_COLORS[s]} />
+              <span className="size-2.5 rounded-[3px] bg-(--s-line)" aria-hidden="true" />
               {t(`commitment.statuses.${s}`)}
             </button>
           ))}
         </div>
 
-        {active > 0 && (
-          <button onClick={clearAll} className="btn border-transparent text-sm">
-            <X className="h-4 w-4" aria-hidden="true" />
+        {active + query.trim().length > 0 && (
+          <button onClick={clearAll} className="btn btn-subtle text-selected-foreground">
+            <X className="size-4" aria-hidden="true" />
             {t("common.clearFilters")}
           </button>
         )}
       </div>
+      {children && <div className="ml-auto max-md:hidden">{children}</div>}
     </div>
   );
 }

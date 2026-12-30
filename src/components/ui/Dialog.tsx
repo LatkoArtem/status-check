@@ -12,6 +12,7 @@ import { Toaster } from "./Toaster";
  */
 export function Dialog({
   title,
+  above,
   actions,
   onClose,
   role,
@@ -19,6 +20,8 @@ export function Dialog({
   children,
 }: {
   title: string;
+  /** A line of small text above the title. */
+  above?: React.ReactNode;
   actions?: React.ReactNode;
   onClose: () => void;
   role?: "alertdialog";
@@ -55,26 +58,29 @@ export function Dialog({
         if (e.target === e.currentTarget) onClose();
       }}
       className={cn(
-        "m-auto max-h-[90dvh] w-full max-w-lg rounded-xl border border-border bg-card p-0 text-foreground shadow-2xl",
-        "max-w-[min(32rem,calc(100vw-2rem))]",
+        "m-auto max-h-[calc(100dvh-4rem)] w-full max-w-[min(36rem,calc(100vw-2rem))] rounded-lg bg-popover p-0 text-foreground shadow-overlay",
+        !role && "max-md:max-h-dvh max-md:h-dvh max-md:max-w-none max-md:rounded-none",
         className,
       )}
     >
-      <div className="flex max-h-[90dvh] flex-col">
-        <div className="flex items-start gap-1 border-b border-border py-2 pl-5 pr-2">
-          <h2
-            id={titleId}
-            tabIndex={-1}
-            className="min-w-0 flex-1 py-2 text-lg font-semibold leading-snug !outline-none [overflow-wrap:anywhere]"
-          >
-            {title}
-          </h2>
+      <div className={cn("flex max-h-[calc(100dvh-4rem)] flex-col", !role && "max-md:h-dvh max-md:max-h-dvh")}>
+        <div className="flex items-start gap-1 px-4 pt-4 md:px-6 md:pt-5">
+          <div className="min-w-0 flex-1">
+            {above && <div className="mb-1 flex min-h-8 items-center text-sm text-muted-foreground">{above}</div>}
+            <h2
+              id={titleId}
+              tabIndex={-1}
+              className="text-xl font-semibold leading-8 tracking-tight !outline-none [overflow-wrap:anywhere]"
+            >
+              {title}
+            </h2>
+          </div>
           {actions}
-          <button onClick={onClose} aria-label={t("close")} className="btn-icon">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} aria-label={t("close")} title={t("close")} className="btn-icon -mr-1">
+            <X className="size-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 pb-4 pt-3 md:px-6 md:pb-6">{children}</div>
       </div>
       <Toaster />
     </dialog>

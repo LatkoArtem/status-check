@@ -1,26 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Bell, Clock, RefreshCw, UserPlus } from "lucide-react";
+import { Bell, BellOff, Clock, RefreshCw, UserPlus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { uk, enUS } from "date-fns/locale";
 import { api } from "~/trpc/react";
 import { useRealtimeNotifications } from "~/hooks/use-realtime-notifications";
 import { cn } from "~/lib/utils";
+import { useCard } from "~/store/card";
 
 const TYPE_ICONS: Record<string, React.ReactNode> = {
-  deadline_approaching: <Clock className="h-4 w-4" />,
-  status_changed: <RefreshCw className="h-4 w-4" />,
-  assigned: <UserPlus className="h-4 w-4" />,
+  deadline_approaching: <Clock className="size-4" />,
+  status_changed: <RefreshCw className="size-4" />,
+  assigned: <UserPlus className="size-4" />,
 };
 
 export function NotificationBell({ userId }: { userId?: string }) {
   const t = useTranslations("notifications");
   const locale = useLocale();
   const dateLocale = locale === "uk" ? uk : enUS;
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const openCard = useCard((s) => s.open);
+  const menu = useRef<HTMLDivElement>(null);
 
   // Supabase Realtime — falls back to polling gracefully
   useRealtimeNotifications(userId);
@@ -55,90 +56,79 @@ export function NotificationBell({ userId }: { userId?: string }) {
     },
   });
 
-  // Closes on a click outside and on Escape, wherever the focus is.
-  useEffect(() => {
-    if (!open) return;
-    const onMouseDown = (e: MouseEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onMouseDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onMouseDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
   return (
-    <div ref={containerRef} className="relative">
+    <>
       <button
-        onClick={() => setOpen((v) => !v)}
+        popoverTarget="notifications"
         aria-label={count > 0 ? `${t("title")}: ${count}` : t("title")}
-        aria-expanded={open}
-        className={cn("btn-icon", open && "bg-accent text-accent-foreground")}
+        title={t("title")}
+        className="btn-icon relative"
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="size-5" />
         {count > 0 && (
-          <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-dust px-1 text-xs font-bold text-background">
+          <span className="absolute -right-0.5 -top-0.5 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-(--destructive-solid) px-1 text-xs font-semibold leading-none text-(--destructive-foreground) ring-2 ring-background">
             {count > 9 ? "9+" : count}
           </span>
         )}
       </button>
 
-      {open && (
-        <div className="fixed inset-x-4 top-16 z-50 overflow-hidden rounded-xl border border-input bg-popover shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
-          <div className="flex min-h-14 items-center justify-between gap-2 border-b border-border py-2 pl-4 pr-2">
-            <h2 className="font-semibold">{t("title")}</h2>
-            {count > 0 && (
-              <button
-                onClick={() => markAllRead.mutate()}
-                disabled={markAllRead.isPending}
-                className="btn border-transparent text-sm"
-              >
-                {t("markAllAsRead")}
-              </button>
-            )}
-          </div>
-
-          <div className="max-h-96 overflow-y-auto">
-            {!notifs ? (
-              <div className="h-40 animate-pulse bg-muted" />
-            ) : notifs.length === 0 ? (
-              <p className="px-4 py-8 text-muted-foreground">{t("noNotifications")}</p>
-            ) : (
-              notifs.map((n) => (
-                <button
-                  key={n.id}
-                  onClick={() => {
-                    if (!n.isRead) markRead.mutate({ id: n.id });
-                  }}
-                  className="flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-0 hover:bg-accent"
-                >
-                  <span className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true">
-                    {TYPE_ICONS[n.type] ?? <Bell className="h-4 w-4" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn("block [overflow-wrap:anywhere]", !n.isRead && "font-semibold")}>
-                      {n.commitment?.title ?? "—"}
-                    </span>
-                    <span className="block text-sm text-muted-foreground">
-                      {t(`types.${n.type}`)},{" "}
-                      {formatDistanceToNow(new Date(n.createdAt), {
-                        addSuffix: true,
-                        locale: dateLocale,
-                      })}
-                    </span>
-                  </span>
-                  {!n.isRead && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-dust" />}
-                </button>
-              ))
-            )}
-          </div>
+      <div ref={menu} id="notifications" popover="auto" className="header-menu">
+        <div className="sticky top-0 flex min-h-13 items-center justify-between gap-2 border-b border-border bg-popover py-2 pl-4 pr-2">
+          <h2 className="font-semibold">{t("title")}</h2>
+          {count > 0 && (
+            <button
+              onClick={() => markAllRead.mutate()}
+              disabled={markAllRead.isPending}
+              className="btn btn-subtle text-selected-foreground"
+            >
+              {t("markAllAsRead")}
+            </button>
+          )}
         </div>
-      )}
-    </div>
+
+        {!notifs ? (
+          <div className="m-4 h-32 animate-pulse rounded-md bg-neutral" />
+        ) : notifs.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-muted-foreground">
+            <BellOff className="size-8 text-subtle" strokeWidth={1.25} aria-hidden="true" />
+            <p>{t("noNotifications")}</p>
+          </div>
+        ) : (
+          notifs.map((n) => (
+            <button
+              key={n.id}
+              onClick={() => {
+                if (!n.isRead) markRead.mutate({ id: n.id });
+                menu.current?.hidePopover();
+                if (n.commitment) openCard({ id: n.commitment.id });
+              }}
+              className="flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left text-sm last:border-0 hover:bg-hover"
+            >
+              <span
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-neutral text-muted-foreground"
+                aria-hidden="true"
+              >
+                {TYPE_ICONS[n.type] ?? <Bell className="size-4" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={cn("block [overflow-wrap:anywhere]", !n.isRead && "font-semibold")}>
+                  {n.commitment?.title ?? "—"}
+                </span>
+                <span className="block text-muted-foreground">
+                  {t(`types.${n.type}`)},{" "}
+                  {formatDistanceToNow(new Date(n.createdAt), {
+                    addSuffix: true,
+                    locale: dateLocale,
+                  })}
+                </span>
+              </span>
+              {!n.isRead && (
+                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t("unread")} />
+              )}
+            </button>
+          ))
+        )}
+      </div>
+    </>
   );
 }

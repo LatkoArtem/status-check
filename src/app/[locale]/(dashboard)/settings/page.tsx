@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { FolderPlus, LockKeyhole, Pencil, Plus, Trash2 } from "lucide-react";
 import { api } from "~/trpc/react";
 import { type UserRole } from "~/server/db/schema";
 import { useToast } from "~/store/toast";
-import { Dot } from "~/components/commitment/StatusBadge";
 import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
 import { Dialog } from "~/components/ui/Dialog";
 import { Field } from "~/components/ui/Field";
 import { LoadError, Notice } from "~/components/ui/Notice";
+import { Avatar } from "~/components/ui/Person";
+import { ProjectMark } from "~/components/ui/ProjectMark";
 import { cn } from "~/lib/utils";
 
 export default function SettingsPage() {
@@ -19,23 +20,28 @@ export default function SettingsPage() {
   const [tab, setTab] = useState<"users" | "projects">("users");
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4 p-4 md:p-6">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+    <div className="flex w-full max-w-5xl flex-col gap-4 p-4 md:px-6 md:py-5">
+      <h1 className="text-2xl font-semibold leading-8 tracking-tight">{t("title")}</h1>
       {isError ? (
         <LoadError onRetry={() => void refetch()} />
       ) : !me ? (
         <Skeleton />
       ) : me.role !== "admin" ? (
-        <Notice title={t("adminOnly")} text={t("adminOnlyDesc")} />
+        <Notice icon={LockKeyhole} title={t("adminOnly")} text={t("adminOnlyDesc")} />
       ) : (
         <>
-          <div className="flex gap-2">
+          <div className="flex gap-1 border-b border-border">
             {(["users", "projects"] as const).map((key) => (
               <button
                 key={key}
                 onClick={() => setTab(key)}
                 aria-pressed={tab === key}
-                className={cn("btn", tab === key ? "border-foreground bg-accent" : "text-muted-foreground")}
+                className={cn(
+                  "-mb-px min-h-(--control) border-b-2 px-2 pb-1.5 text-sm font-medium max-md:flex-1",
+                  tab === key
+                    ? "border-primary text-selected-foreground"
+                    : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                )}
               >
                 {t(key)}
               </button>
@@ -48,7 +54,7 @@ export default function SettingsPage() {
   );
 }
 
-const Skeleton = () => <div className="h-64 animate-pulse rounded-lg bg-muted" />;
+const Skeleton = () => <div className="h-64 animate-pulse rounded-lg bg-neutral" />;
 
 /* ------------------------------------------------------------------ */
 /* Users Section                                                         */
@@ -73,48 +79,53 @@ function UsersSection({ currentUserId }: { currentUserId: string }) {
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">
-    <table className="w-full">
-      <thead className="text-left text-sm text-muted-foreground">
-        <tr>
-          <th scope="col" className="px-4 py-3 font-medium">{t("person")}</th>
-          <th scope="col" className="w-40 py-3 pr-4 font-medium md:w-64">{t("userRole")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {users.map((u) => (
-          <tr key={u.id} className="border-t border-border">
-            <td className="px-4 py-3 [overflow-wrap:anywhere]">
-              <p className="font-medium">
-                {u.name}
-                {u.id === currentUserId && (
-                  <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-sm font-normal">
-                    {t("you")}
-                  </span>
-                )}
-              </p>
-              <p className="text-sm text-muted-foreground">{u.email}</p>
-            </td>
-            <td className="py-3 pr-4">
-              {/* Nobody can take the role away from themselves. */}
-              {u.id === currentUserId ? (
-                t(`role.${u.role}`)
-              ) : (
-                <select
-                  value={u.role}
-                  disabled={updateRole.isPending}
-                  onChange={(e) => updateRole.mutate({ userId: u.id, role: e.target.value as UserRole })}
-                  aria-label={`${t("changeRole")}: ${u.name}`}
-                  className="input text-[0.9375rem]"
-                >
-                  <option value="member">{t("role.member")}</option>
-                  <option value="admin">{t("role.admin")}</option>
-                </select>
-              )}
-            </td>
+      <table className="w-full text-sm">
+        <thead className="bg-muted text-left text-muted-foreground">
+          <tr>
+            <th scope="col" className="px-4 py-2.5 font-semibold">{t("person")}</th>
+            <th scope="col" className="hidden px-4 py-2.5 font-semibold md:table-cell">{t("email")}</th>
+            <th scope="col" className="w-40 py-2.5 pr-4 font-semibold md:w-52">{t("userRole")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {users.map((u) => (
+            <tr key={u.id} className="border-t border-border">
+              <td className="px-4 py-2.5">
+                <div className="flex items-center gap-3">
+                  <Avatar name={u.name} className="size-8" />
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <span className="font-medium">{u.name}</span>
+                    {u.id === currentUserId && (
+                      <span className="lozenge ml-2 bg-neutral text-muted-foreground">{t("you")}</span>
+                    )}
+                    <span className="block text-muted-foreground md:hidden">{u.email}</span>
+                  </div>
+                </div>
+              </td>
+              <td className="hidden px-4 py-2.5 text-muted-foreground [overflow-wrap:anywhere] md:table-cell">
+                {u.email}
+              </td>
+              <td className="py-2.5 pr-4">
+                {/* Nobody can take the role away from themselves. */}
+                {u.id === currentUserId ? (
+                  <span className="px-2">{t(`role.${u.role}`)}</span>
+                ) : (
+                  <select
+                    value={u.role}
+                    disabled={updateRole.isPending}
+                    onChange={(e) => updateRole.mutate({ userId: u.id, role: e.target.value as UserRole })}
+                    aria-label={`${t("changeRole")}: ${u.name}`}
+                    className="input"
+                  >
+                    <option value="member">{t("role.member")}</option>
+                    <option value="admin">{t("role.admin")}</option>
+                  </select>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -132,7 +143,7 @@ interface ProjectFormState {
 const DEFAULT_FORM: ProjectFormState = {
   name: "",
   description: "",
-  color: "#3B82F6",
+  color: "#1D7AFC",
 };
 
 // Mirror the server-side zod schema in project.ts.
@@ -226,7 +237,7 @@ function ProjectsSection() {
   return (
     <div className="flex flex-col gap-4">
       <button onClick={openCreate} className="btn btn-primary self-start max-sm:w-full">
-        <Plus className="h-4 w-4" aria-hidden="true" />
+        <Plus className="size-4" aria-hidden="true" />
         {t("project.newProject")}
       </button>
 
@@ -235,30 +246,35 @@ function ProjectsSection() {
       ) : !projects ? (
         <Skeleton />
       ) : projects.length === 0 ? (
-        <Notice title={t("project.noProjects")} text={t("project.noProjectsText")} />
+        <Notice icon={FolderPlus} title={t("project.noProjects")} text={t("project.noProjectsText")} />
       ) : (
-        <ul className="rounded-lg border border-border bg-card">
+        <ul className="overflow-hidden rounded-lg border border-border bg-card text-sm">
           {projects.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 border-t border-border py-2 pl-4 pr-2 first:border-t-0">
-              <Dot color={p.color} />
-              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <p className="font-medium">{p.name}</p>
-                {p.description && <p className="text-sm text-muted-foreground">{p.description}</p>}
+            <li
+              key={p.id}
+              className="flex items-center gap-3 border-t border-border py-2.5 pl-4 pr-2 first:border-t-0 hover:bg-hover"
+            >
+              <ProjectMark color={p.color} />
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere] md:flex md:items-baseline md:gap-4">
+                <p className="font-medium md:w-56 md:shrink-0">{p.name}</p>
+                {p.description && <p className="text-muted-foreground">{p.description}</p>}
               </div>
               <button
                 onClick={() => openEdit(p)}
                 aria-label={`${t("common.edit")} ${p.name}`}
+                title={t("common.edit")}
                 className="btn-icon"
               >
-                <Pencil className="h-4 w-4" />
+                <Pencil className="size-4" />
               </button>
               <button
                 onClick={() => setDeleteTarget({ id: p.id, name: p.name })}
                 disabled={deleteProject.isPending}
                 aria-label={`${t("common.delete")} ${p.name}`}
+                title={t("common.delete")}
                 className="btn-icon"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="size-4" />
               </button>
             </li>
           ))}
@@ -304,11 +320,11 @@ function ProjectsSection() {
                 type="color"
                 value={modal.form.color}
                 onChange={(e) => updateForm({ color: e.target.value })}
-                className="input h-10 w-20 p-1"
+                className="input !min-h-10 !w-20 p-1"
               />
             </Field>
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={closeModal} className="btn">
+            <div className="mt-2 flex justify-end gap-2">
+              <button type="button" onClick={closeModal} className="btn btn-subtle">
                 {t("common.cancel")}
               </button>
               <button type="submit" disabled={isPending || !modal.form.name.trim()} className="btn btn-primary">

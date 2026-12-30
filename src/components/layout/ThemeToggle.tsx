@@ -6,17 +6,18 @@ import { useTranslations } from "next-intl";
 import { cn } from "~/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const t = useTranslations("layout");
 
   return (
     <button
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label={t("toggleTheme")}
+      title={t("toggleTheme")}
       className={cn("btn-icon", className)}
     >
-      <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+      <Sun className="size-5 dark:hidden" />
+      <Moon className="hidden size-5 dark:block" />
     </button>
   );
 }

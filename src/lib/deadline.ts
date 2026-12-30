@@ -1,3 +1,5 @@
+import { differenceInCalendarDays } from "date-fns";
+
 /** The same time of day, `days` after the deadline, or after today if it has passed. */
 export function movedDeadline(deadline: Date, days: number, now = new Date()) {
   const moved = new Date(Math.max(deadline.getTime(), now.getTime()));
@@ -19,4 +21,11 @@ export function groupOf(
   if (status === "ideas_backlog") return "ideas";
   if (status === "expired" || deadline < now) return "overdue";
   return deadline.getTime() - now.getTime() <= WEEK ? "soon" : "later";
+}
+
+/** How far the deadline is, as a message of `commitment.due` and its number of days. */
+export function dueIn(deadline: Date, now = new Date()) {
+  const days = differenceInCalendarDays(deadline, now);
+  if (deadline < now) return { key: days ? "overdue" : "overdueToday", days: -days } as const;
+  return { key: days > 1 ? "in" : days ? "tomorrow" : "today", days } as const;
 }

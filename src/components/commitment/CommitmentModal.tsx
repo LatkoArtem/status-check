@@ -1,24 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations, useLocale } from "next-intl";
-import { format } from "date-fns";
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDistanceToNow } from "date-fns";
 import { uk, enUS } from "date-fns/locale";
 import { Pencil, Trash2 } from "lucide-react";
+import { usePathname } from "~/i18n/navigation";
 import { api, type RouterOutputs } from "~/trpc/react";
-import { type CommitmentStatus } from "~/server/db/schema";
-import { useToast } from "~/store/toast";
+import { keyOf, useCommitmentChanges } from "~/hooks/use-commitments";
 import { movedDeadline } from "~/lib/deadline";
+import { useCard } from "~/store/card";
 import { ConfirmDialog } from "~/components/ui/ConfirmDialog";
 import { Dialog } from "~/components/ui/Dialog";
 import { LoadError } from "~/components/ui/Notice";
+import { Avatar, Person } from "~/components/ui/Person";
+import { ProjectName } from "~/components/ui/ProjectMark";
 import { CommitmentForm } from "./CommitmentForm";
-import { ALL_STATUSES, Dot, StatusBadge } from "./StatusBadge";
+import { Due, useDate } from "./Due";
+import { Lozenge, StatusSelect } from "./Status";
 
 type CommitmentDetail = RouterOutputs["commitment"]["byId"];
 
+/** The card that is open, on every page. Going to another page closes it. */
+export function OpenCard() {
+  const { card, close } = useCard();
+  const pathname = usePathname();
+  useEffect(() => close, [pathname, close]);
+  return (
+    card && <CommitmentModal key={card.id} commitmentId={card.id} defaultDate={card.date} onClose={close} />
+  );
+}
+
 /** The card of one commitment. Without `commitmentId` it is the form for a new one. */
-export function CommitmentModal({
+function CommitmentModal({
   onClose,
   commitmentId,
   defaultDate,
@@ -28,9 +42,10 @@ export function CommitmentModal({
   defaultDate?: Date;
 }) {
   const t = useTranslations();
-  const toast = useToast();
+  const { change } = useCommitmentChanges();
+  const utils = api.useUtils();
   const [editing, setEditing] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState<"ask" | "wait">();
 
   const { data: commitment, isError, refetch } = api.commitment.byId.useQuery(
     { id: commitmentId! },
@@ -40,39 +55,7 @@ export function CommitmentModal({
   const canEdit =
     !!me && !!commitment && (me.id === commitment.authorId || me.role === "admin");
 
-  const utils = api.useUtils();
-  // On a slow connection the first list request can still be on its way. It left
-  // before the change, and React Query would reuse its answer, so drop it.
-  const refresh = () =>
-    void utils.commitment.list.cancel().then(() => utils.commitment.invalidate());
-  const onError = () => toast.error(t("errors.generic"));
-
-  const update = api.commitment.update.useMutation({
-    onSuccess: () => {
-      toast.success(t("commitment.updated"));
-      refresh();
-    },
-    onError,
-  });
-  const updateStatus = api.commitment.updateStatus.useMutation({
-    onSuccess: () => {
-      toast.success(t("commitment.statusChanged"));
-      refresh();
-    },
-    onError,
-  });
-  const deleteCommitment = api.commitment.delete.useMutation({
-    onSuccess: () => {
-      toast.success(t("commitment.deleted"));
-      refresh();
-      onClose();
-    },
-    onError: () => {
-      setConfirmDelete(false);
-      onError();
-    },
-  });
-
+  const form = !commitmentId || (editing && commitment);
   const title = !commitmentId
     ? t("commitment.newCommitment")
     : editing
@@ -82,144 +65,184 @@ export function CommitmentModal({
   return (
     <Dialog
       title={title}
+      above={commitmentId && <span className="tabular-nums">{keyOf(commitmentId)}</span>}
       onClose={onClose}
+      className={form ? undefined : "md:max-w-[min(54rem,calc(100vw-4rem))]"}
       actions={
         canEdit &&
         !editing && (
           <>
-            <button onClick={() => setEditing(true)} aria-label={t("common.edit")} className="btn-icon">
-              <Pencil className="h-4 w-4" />
-            </button>
             <button
-              onClick={() => setConfirmDelete(true)}
-              aria-label={t("common.delete")}
+              onClick={() => setEditing(true)}
+              aria-label={t("common.edit")}
+              title={t("common.edit")}
               className="btn-icon"
             >
-              <Trash2 className="h-4 w-4" />
+              <Pencil className="size-4" />
+            </button>
+            <button
+              onClick={() => setDeleting("ask")}
+              aria-label={t("common.delete")}
+              title={t("common.delete")}
+              className="btn-icon"
+            >
+              <Trash2 className="size-4" />
             </button>
           </>
         )
       }
     >
-      {confirmDelete && commitmentId && (
+      {deleting && commitmentId && (
         <ConfirmDialog
           open
           destructive
           title={t("commitment.deleteConfirm")}
           description={t("commitment.deleteText")}
           confirmLabel={t("common.delete")}
-          isPending={deleteCommitment.isPending}
-          onConfirm={() => deleteCommitment.mutate({ id: commitmentId })}
-          onCancel={() => setConfirmDelete(false)}
+          isPending={deleting === "wait"}
+          onConfirm={async () => {
+            setDeleting("wait");
+            await change(
+              () => utils.client.commitment.delete.mutate({ id: commitmentId }).then(onClose),
+              t("commitment.deleted"),
+            );
+            setDeleting(undefined);
+          }}
+          onCancel={() => setDeleting(undefined)}
         />
       )}
 
-      {!commitmentId || (editing && commitment) ? (
+      {form ? (
         <CommitmentForm
-          key={commitment?.id}
           defaultDate={defaultDate}
           initialData={commitment}
-          onSuccess={() => {
-            refresh();
-            onClose();
-          }}
+          onSaved={onClose}
           onCancel={commitmentId ? () => setEditing(false) : onClose}
         />
       ) : commitment ? (
-        <Details
-          commitment={commitment}
-          canEdit={canEdit}
-          isPending={update.isPending || updateStatus.isPending}
-          onStatus={(status) => updateStatus.mutate({ id: commitment.id, status })}
-          onMove={(days) =>
-            update.mutate({ id: commitment.id, deadline: movedDeadline(commitment.deadline, days) })
-          }
-        />
+        <Details commitment={commitment} canEdit={canEdit} />
       ) : isError ? (
         <LoadError onRetry={() => void refetch()} />
       ) : (
-        <div className="h-64 animate-pulse rounded-md bg-muted" />
+        <div className="h-72 animate-pulse rounded-md bg-neutral" />
       )}
     </Dialog>
   );
 }
 
-function Details({
-  commitment: c,
-  canEdit,
-  isPending,
-  onStatus,
-  onMove,
-}: {
-  commitment: CommitmentDetail;
-  canEdit: boolean;
-  isPending: boolean;
-  onStatus: (status: CommitmentStatus) => void;
-  onMove: (days: number) => void;
-}) {
-  const t = useTranslations();
-  const locale = useLocale() === "uk" ? uk : enUS;
-  const date = (d: Date) => format(d, "d MMM yyyy, HH:mm", { locale });
+function Details({ commitment: c, canEdit }: { commitment: CommitmentDetail; canEdit: boolean }) {
+  const t = useTranslations("commitment");
+  const date = useDate();
+  const { setDeadline } = useCommitmentChanges();
+  const [moving, setMoving] = useState(false);
+
+  const move = async (days: number) => {
+    setMoving(true);
+    await setDeadline(c, movedDeadline(c.deadline, days));
+    setMoving(false);
+  };
 
   return (
-    <div className="flex flex-col gap-5">
-      {c.description && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{c.description}</p>}
-
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
-        <Row label={t("commitment.deadline")}>{date(c.deadline)}</Row>
-        <Row label={t("commitment.status")}>
-          <StatusBadge status={c.status} />
-        </Row>
-        <Row label={t("commitment.executor")}>{c.executorName ?? t("commitment.noExecutor")}</Row>
-        <Row label={t("commitment.checker")}>{c.checkerName ?? t("commitment.noChecker")}</Row>
-        <Row label={t("commitment.project")}>
-          {c.projectName ? (
-            <span className="inline-flex items-center gap-2">
-              <Dot color={c.projectColor!} />
-              {c.projectName}
-            </span>
+    <div className="grid gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <section>
+          <h3 className="mb-1 text-sm font-semibold text-muted-foreground">{t("description")}</h3>
+          {c.description ? (
+            <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{c.description}</p>
           ) : (
-            t("commitment.noProject")
+            <p className="text-subtle">{t("noDescription")}</p>
           )}
-        </Row>
-        <Row label={t("commitment.author")}>{c.authorName}</Row>
-      </dl>
+        </section>
+        <section className="max-md:order-last">
+          <h3 className="mb-2 text-sm font-semibold text-muted-foreground">{t("activity")}</h3>
+          <ul className="flex flex-col gap-3 text-sm">
+            <li className="flex items-center gap-3">
+              <Avatar name={c.authorName} className="size-8" />
+              <p className="min-w-0">
+                {t.rich("added", {
+                  name: c.authorName ?? "",
+                  b: (text) => <span className="font-semibold">{text}</span>,
+                })}
+                <When date={c.createdAt} />
+              </p>
+            </li>
+            {c.updatedAt.getTime() - c.createdAt.getTime() > 1000 && (
+              <li className="flex items-center gap-3">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-neutral text-muted-foreground">
+                  <Pencil className="size-3.5" aria-hidden="true" />
+                </span>
+                <p>
+                  {t("changed")}
+                  <When date={c.updatedAt} />
+                </p>
+              </li>
+            )}
+          </ul>
+        </section>
+      </div>
 
-      {canEdit && (
-        <div className="flex flex-wrap items-end gap-2 border-t border-border pt-4">
-          <label className="flex basis-full flex-col gap-1.5 font-medium">
-            {t("commitment.changeStatus")}
-            <select
-              value={c.status}
-              disabled={isPending}
-              onChange={(e) => onStatus(e.target.value as CommitmentStatus)}
-              className="input font-normal"
-            >
-              {ALL_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`commitment.statuses.${s}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {/* The same as dragging in the calendar, for the keyboard and a phone. */}
-          <button onClick={() => onMove(1)} disabled={isPending} className="btn flex-1">
-            {t("commitment.moveDay")}
-          </button>
-          <button onClick={() => onMove(7)} disabled={isPending} className="btn flex-1">
-            {t("commitment.moveWeek")}
-          </button>
-        </div>
-      )}
+      <div className="flex min-w-0 flex-col gap-3">
+        {canEdit ? (
+          <StatusSelect
+            commitment={c}
+            label={t("changeStatus")}
+            className="large min-h-(--control) self-start !pl-3 !pr-7 text-sm"
+          />
+        ) : (
+          <Lozenge status={c.status} className="min-h-7 self-start px-3 text-sm" />
+        )}
+
+        <dl className="rounded-lg border border-border text-sm">
+          <Row label={t("deadline")}>
+            <span className="block tabular-nums">{date(c.deadline)}</span>
+            <Due commitment={c} className="text-muted-foreground" />
+          </Row>
+          <Row label={t("executor")}>
+            <Person name={c.executorName} nobody={t("noExecutor")} />
+          </Row>
+          <Row label={t("checker")}>
+            <Person name={c.checkerName} nobody={t("noChecker")} />
+          </Row>
+          <Row label={t("project")}>
+            {c.projectName ? (
+              <ProjectName name={c.projectName} color={c.projectColor!} />
+            ) : (
+              <span className="text-subtle">{t("noProject")}</span>
+            )}
+          </Row>
+        </dl>
+
+        {/* The same as dragging in the calendar, for the keyboard and a phone. */}
+        {canEdit && (
+          <div className="flex gap-2">
+            <button onClick={() => move(1)} disabled={moving} className="btn min-w-0 flex-1 whitespace-normal py-1">
+              {t("moveDay")}
+            </button>
+            <button onClick={() => move(7)} disabled={moving} className="btn min-w-0 flex-1 whitespace-normal py-1">
+              {t("moveWeek")}
+            </button>
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+function When({ date }: { date: Date }) {
+  const locale = useLocale() === "uk" ? uk : enUS;
+  const format = useDate();
+  return (
+    <span className="block text-muted-foreground" title={format(date)}>
+      {formatDistanceToNow(date, { addSuffix: true, locale })}
+    </span>
   );
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="[overflow-wrap:anywhere]">{children}</dd>
+    <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3 border-t border-border px-4 py-2.5 first:border-t-0">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0">{children}</dd>
     </div>
   );
 }

@@ -1,11 +1,15 @@
 import { create } from "zustand";
 
-type ToastType = "success" | "error" | "warning";
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
 
 interface Toast {
   id: string;
-  type: ToastType;
+  type: "success" | "error";
   title: string;
+  action?: ToastAction;
 }
 
 interface ToastStore {
@@ -14,16 +18,15 @@ interface ToastStore {
   remove: (id: string) => void;
 }
 
-const DURATION = 3500;
-
 export const useToastStore = create<ToastStore>((set) => ({
   toasts: [],
-  add: ({ type, title }) => {
+  add: (toast) => {
     const id = crypto.randomUUID();
-    set((s) => ({ toasts: [...s.toasts, { id, type, title }] }));
+    set((s) => ({ toasts: [...s.toasts, { id, ...toast }] }));
     setTimeout(
       () => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
-      DURATION,
+      // Long enough to read it, move to the button and press it.
+      toast.action ? 8000 : 3500,
     );
   },
   remove: (id) =>
@@ -33,8 +36,7 @@ export const useToastStore = create<ToastStore>((set) => ({
 export function useToast() {
   const add = useToastStore((s) => s.add);
   return {
-    success: (title: string) => add({ type: "success", title }),
+    success: (title: string, action?: ToastAction) => add({ type: "success", title, action }),
     error: (title: string) => add({ type: "error", title }),
-    warning: (title: string) => add({ type: "warning", title }),
   };
 }

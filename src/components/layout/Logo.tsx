@@ -1,18 +1,18 @@
-/** The hourglass of the project, small enough for a menu. */
-export function Logo() {
+import { cn } from "~/lib/utils";
+
+/** An hourglass on a tile, the same as the icon of the tab. */
+export function Logo({ className }: { className?: string }) {
   return (
-    <span className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
-      <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="none" aria-hidden="true">
-        <path d="M6.5 6h11L12 12zM12 12l5.5 6.5h-11z" className="fill-dust" />
-        <path
-          d="M5 2.5h14M5 21.5h14M6.5 2.5v3.8L12 12l5.5-5.7V2.5M6.5 21.5v-3.8L12 12l5.5 5.7v3.8"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      Status Check
-    </span>
+    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-7 shrink-0", className)}>
+      <rect width="32" height="32" rx="6" fill="#0c66e4" />
+      <path d="M9 7.5h14M9 24.5h14" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+      <path
+        d="M10.5 7.5h11L16 16l5.5 8.5h-11L16 16z"
+        fill="#fff"
+        stroke="#fff"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

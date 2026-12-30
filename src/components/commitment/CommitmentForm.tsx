@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, type RouterOutputs } from "~/trpc/react";
-import { useToast } from "~/store/toast";
+import { useCommitmentChanges } from "~/hooks/use-commitments";
+import { useCard } from "~/store/card";
 import { Field } from "~/components/ui/Field";
 
 type CommitmentDetail = RouterOutputs["commitment"]["byId"];
@@ -11,7 +12,7 @@ type CommitmentDetail = RouterOutputs["commitment"]["byId"];
 interface CommitmentFormProps {
   defaultDate?: Date;
   initialData?: CommitmentDetail;
-  onSuccess: () => void;
+  onSaved: () => void;
   onCancel: () => void;
 }
 
@@ -29,7 +30,7 @@ function toDatetimeLocal(date?: Date | null): string {
 export function CommitmentForm({
   defaultDate,
   initialData,
-  onSuccess,
+  onSaved,
   onCancel,
 }: CommitmentFormProps) {
   const t = useTranslations();
@@ -58,22 +59,10 @@ export function CommitmentForm({
 
   const { data: projects } = api.project.list.useQuery();
   const { data: users } = api.user.listAll.useQuery();
-  const toast = useToast();
-
-  const createMutation = api.commitment.create.useMutation({
-    onSuccess: () => {
-      toast.success(t("commitment.created"));
-      onSuccess();
-    },
-    onError: () => toast.error(t("errors.generic")),
-  });
-  const updateMutation = api.commitment.update.useMutation({
-    onSuccess: () => {
-      toast.success(t("commitment.updated"));
-      onSuccess();
-    },
-    onError: () => toast.error(t("errors.generic")),
-  });
+  const utils = api.useUtils();
+  const { change, undo } = useCommitmentChanges();
+  const openCard = useCard((c) => c.open);
+  const [isPending, setPending] = useState(false);
 
   const validate = () => {
     const errs: Record<string, string> = {};
@@ -82,40 +71,54 @@ export function CommitmentForm({
     return errs;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = validate();
-    if (Object.keys(errs).length) {
-      setErrors(errs);
-      return;
-    }
-    setErrors({});
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
 
-    const deadlineDate = new Date(deadline);
+    const api = utils.client.commitment;
+    // "Nobody" and "no text" are empty fields here and null on the server.
+    const fields = {
+      title: title.trim(),
+      description: description.trim() || null,
+      projectId: projectId || null,
+      responsibleExecutorId: executorId || null,
+      responsibleCheckerId: checkerId || null,
+      deadline: new Date(deadline),
+    };
 
-    if (isEdit) {
-      updateMutation.mutate({
-        id: initialData.id,
-        title: title.trim(),
-        description: description.trim() || null,
-        projectId: projectId || null,
-        responsibleExecutorId: executorId || null,
-        responsibleCheckerId: checkerId || null,
-        deadline: deadlineDate,
-      });
-    } else {
-      createMutation.mutate({
-        title: title.trim(),
-        description: description.trim() || undefined,
-        projectId: projectId || undefined,
-        responsibleExecutorId: executorId || undefined,
-        responsibleCheckerId: checkerId || undefined,
-        deadline: deadlineDate,
-      });
-    }
+    setPending(true);
+    await (initialData
+      ? change(
+          () => api.update.mutate({ id: initialData.id, ...fields }).then(onSaved),
+          t("commitment.updated"),
+          undo(() => {
+            const { id, title, description, projectId, responsibleExecutorId, responsibleCheckerId, deadline } =
+              initialData;
+            return api.update.mutate({
+              id, title, description, projectId, responsibleExecutorId, responsibleCheckerId, deadline,
+            });
+          }),
+        )
+      : change(
+          async () => {
+            const created = await api.create.mutate({
+              title: fields.title,
+              deadline: fields.deadline,
+              description: fields.description ?? undefined,
+              projectId: fields.projectId ?? undefined,
+              responsibleExecutorId: fields.responsibleExecutorId ?? undefined,
+              responsibleCheckerId: fields.responsibleCheckerId ?? undefined,
+            });
+            onSaved();
+            return created!;
+          },
+          t("commitment.created"),
+          ({ id }) => ({ label: t("common.open"), run: () => openCard({ id }) }),
+        ));
+    setPending(false);
   };
-
-  const isPending = createMutation.isPending || updateMutation.isPending;
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
@@ -206,13 +209,13 @@ export function CommitmentForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={DESCRIPTION_MAX}
-          rows={3}
+          rows={4}
           className="input"
         />
       </Field>
 
-      <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} disabled={isPending} className="btn">
+      <div className="sticky -bottom-4 -mx-4 -mb-4 flex justify-end gap-2 border-t border-border bg-popover px-4 py-3 md:-bottom-6 md:-mx-6 md:-mb-6 md:px-6">
+        <button type="button" onClick={onCancel} disabled={isPending} className="btn btn-subtle">
           {t("common.cancel")}
         </button>
         <button type="submit" disabled={isPending} className="btn btn-primary">
