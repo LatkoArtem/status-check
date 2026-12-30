@@ -30,8 +30,16 @@ test.describe("Layout — sidebar + header", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const width = async () => (await menu.boundingBox())!.width;
     expect(await width()).toBeGreaterThan(200);
+    // The calendar takes the place that the menu has left, and gives it back.
+    const end = () => page.locator(".fc-scrollgrid").evaluate((grid) => Math.round(grid.getBoundingClientRect().right));
+    const right = await end();
+    expect(right).toBeLessThan(1280);
     await toggle.click();
     expect(await width()).toBeLessThan(80);
+    await expect.poll(end).toBe(right);
+    await toggle.click();
+    await expect.poll(end).toBe(right);
+    await toggle.click();
     await page.reload();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(await width()).toBeLessThan(80);

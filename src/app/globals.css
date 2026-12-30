@@ -194,6 +194,7 @@
   color: var(--muted-foreground);
   background-color: var(--neutral);
   &:hover:not(:disabled) {
+    --muted-foreground: var(--foreground); /* 4.5:1 on the darker button */
     background-color: var(--pressed);
   }
   &:active:not(:disabled) {

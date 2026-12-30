@@ -46,6 +46,14 @@ export default function FullCalendarInner({
   useEffect(() => {
     if (week) calendar.current?.getApi().scrollToTime(MORNING);
   }, [week]);
+  // FullCalendar measures itself again only when the window changes, but folding the
+  // side menu changes its width too.
+  const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new ResizeObserver(() => calendar.current?.getApi().updateSize());
+    observer.observe(frame.current!);
+    return () => observer.disconnect();
+  }, []);
   const [phone] = useState(() => window.matchMedia("(max-width: 767px)").matches);
 
   // Half an hour long, so that the week view has something to draw. It ends on the
@@ -58,6 +66,8 @@ export default function FullCalendarInner({
 
   return (
     <div>
+      {/* Empty: only its width is watched, so a new height of the calendar starts no loop. */}
+      <div ref={frame} />
       <FullCalendar
         ref={calendar}
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
