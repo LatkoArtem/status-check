@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
           );
           await sendEmail({
             to: profile.email,
-            subject: `⚠️ Дедлайн менш ніж за 24 години: ${commitment.title}`,
+            subject: `Дедлайн менш ніж за 24 години: ${commitment.title}`,
             html,
           });
           sent++;

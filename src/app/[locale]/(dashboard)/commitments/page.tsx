@@ -159,7 +159,7 @@ function CommitmentRow({ commitment: c }: { commitment: Commitment }) {
   return (
     <tr
       onClick={() => openCard({ id: c.id })}
-      className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-t border-border px-4 py-3 hover:bg-hover @3xl:table-row"
+      className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-t md:gap-y-2 border-border px-4 py-3 hover:bg-hover @3xl:table-row"
     >
       <td className={cn(cell, "hidden whitespace-nowrap text-muted-foreground tabular-nums", closed && "line-through")}>
         {keyOf(c.id)}
@@ -191,15 +191,17 @@ function CommitmentRow({ commitment: c }: { commitment: Commitment }) {
       <td className={cn(cell, "hidden @3xl:max-w-44")}>
         <Person name={c.checkerName} nobody={t("noChecker")} nameClass={name} />
       </td>
-      <td className={cn(cell, "order-2 min-w-0 text-muted-foreground @3xl:max-w-44")}>
+      <td className={cn(cell, "order-2 min-w-0 text-muted-foreground @max-3xl:justify-self-end @3xl:max-w-44")}>
         {c.projectName && <ProjectName name={c.projectName} color={c.projectColor!} />}
       </td>
       <td className={cn(cell, "whitespace-nowrap text-right @3xl:text-left")}>
-        <Due commitment={c} className="@5xl:mr-3 @5xl:min-w-32" />
-        <span
-          className={cn("text-muted-foreground tabular-nums", !closed && c.status !== "ideas_backlog" && "@max-5xl:hidden")}
-        >
-          {date(c.deadline, Math.abs(differenceInMonths(c.deadline, new Date())) < 6 ? "d MMM, HH:mm" : "d MMM yyyy")}
+        <span className="flex items-center gap-3 @max-3xl:justify-end">
+          <Due commitment={c} className="@5xl:min-w-32" />
+          <span
+            className={cn("text-muted-foreground tabular-nums", !closed && c.status !== "ideas_backlog" && "@max-5xl:hidden")}
+          >
+            {date(c.deadline, Math.abs(differenceInMonths(c.deadline, new Date())) < 6 ? "d MMM, HH:mm" : "d MMM yyyy")}
+          </span>
         </span>
       </td>
     </tr>

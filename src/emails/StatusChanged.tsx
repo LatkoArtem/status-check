@@ -1,35 +1,20 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "@react-email/components";
+import { Text } from "@react-email/components";
+import { type CommitmentStatus } from "~/server/db/schema";
+import { Card, Frame, Paragraph } from "./Frame";
 
-const STATUS_LABELS: Record<string, string> = {
-  to_check: "Очікує перевірки",
-  expired: "Прострочено",
-  done: "Виконано",
-  not_actual: "Не актуально",
-  ideas_backlog: "Ідеї / Беклог",
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  to_check: "#3b82f6",
-  expired: "#ef4444",
-  done: "#22c55e",
-  not_actual: "#6b7280",
-  ideas_backlog: "#a855f7",
+/** The label, its edge, its background and its text: the light theme of globals.css. */
+const STATUSES: Record<CommitmentStatus, [string, string, string, string]> = {
+  to_check: ["Очікує перевірки", "#1d7afc", "#e0ecff", "#0055cc"],
+  expired: ["Прострочено", "#e2483d", "#ffe2df", "#ae2e24"],
+  done: ["Виконано", "#22a06b", "#cdf6e2", "#216e4e"],
+  not_actual: ["Не актуально", "#8590a2", "#e9ebee", "#44546f"],
+  ideas_backlog: ["Ідея", "#8270db", "#ebe6ff", "#5e4db2"],
 };
 
 interface StatusChangedEmailProps {
   recipientName: string;
   commitmentTitle: string;
-  newStatus: string;
+  newStatus: CommitmentStatus;
   changedByName: string;
 }
 
@@ -39,111 +24,32 @@ export function StatusChangedEmail({
   newStatus,
   changedByName,
 }: StatusChangedEmailProps) {
-  const statusLabel = STATUS_LABELS[newStatus] ?? newStatus;
-  const statusColor = STATUS_COLORS[newStatus] ?? "#6b7280";
-
+  const [label, edge, backgroundColor, color] = STATUSES[newStatus];
   return (
-    <Html lang="uk">
-      <Head />
-      <Preview>Статус змінено: {commitmentTitle}</Preview>
-      <Body style={body}>
-        <Container style={container}>
-          <Heading style={h1}>Status Check</Heading>
-          <Hr style={hr} />
-          <Text style={greeting}>Привіт, {recipientName}!</Text>
-          <Text style={paragraph}>
-            Статус зобов’язання було змінено користувачем{" "}
-            <strong>{changedByName}</strong>:
-          </Text>
-          <Section style={commitmentBox}>
-            <Text style={titleStyle}>{commitmentTitle}</Text>
-            <Text
-              style={{
-                ...statusBadge,
-                color: statusColor,
-                backgroundColor: `${statusColor}18`,
-              }}
-            >
-              {statusLabel}
-            </Text>
-          </Section>
-          <Text style={paragraph}>
-            Увійдіть до системи, щоб переглянути деталі.
-          </Text>
-          <Hr style={hr} />
-          <Text style={footer}>Status Check — система контролю зобов’язань</Text>
-        </Container>
-      </Body>
-    </Html>
+    <Frame preview={`Статус змінено: ${commitmentTitle}`} recipientName={recipientName}>
+      <Paragraph>
+        Статус зобов’язання було змінено користувачем <strong>{changedByName}</strong>:
+      </Paragraph>
+      <Card title={commitmentTitle} edge={edge}>
+        <Text
+          style={{
+            display: "inline-block",
+            margin: "0",
+            padding: "0 6px",
+            borderRadius: "3px",
+            backgroundColor,
+            color,
+            fontSize: "13px",
+            fontWeight: "600",
+            lineHeight: "20px",
+          }}
+        >
+          {label}
+        </Text>
+      </Card>
+      <Paragraph>Увійдіть до системи, щоб переглянути деталі.</Paragraph>
+    </Frame>
   );
 }
 
 export default StatusChangedEmail;
-
-const body = {
-  backgroundColor: "#f4f4f5",
-  fontFamily: "Inter, system-ui, sans-serif",
-};
-
-const container = {
-  margin: "40px auto",
-  padding: "32px",
-  backgroundColor: "#ffffff",
-  borderRadius: "8px",
-  maxWidth: "560px",
-};
-
-const h1 = {
-  color: "#09090b",
-  fontSize: "20px",
-  fontWeight: "700",
-  margin: "0 0 16px",
-};
-
-const hr = {
-  borderColor: "#e4e4e7",
-  margin: "16px 0",
-};
-
-const greeting = {
-  color: "#09090b",
-  fontSize: "15px",
-  margin: "0 0 8px",
-};
-
-const paragraph = {
-  color: "#71717a",
-  fontSize: "14px",
-  margin: "0 0 16px",
-  lineHeight: "1.6",
-};
-
-const commitmentBox = {
-  backgroundColor: "#f4f4f5",
-  borderRadius: "6px",
-  padding: "16px",
-  margin: "16px 0",
-};
-
-const titleStyle = {
-  color: "#09090b",
-  fontSize: "15px",
-  fontWeight: "600",
-  margin: "0 0 8px",
-};
-
-const statusBadge = {
-  display: "inline-block" as const,
-  fontSize: "12px",
-  fontWeight: "500",
-  padding: "2px 10px",
-  borderRadius: "999px",
-  margin: "0",
-};
-
-const footer = {
-  color: "#a1a1aa",
-  fontSize: "12px",
-  textAlign: "center" as const,
-  margin: "0",
-};

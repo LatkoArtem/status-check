@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Controls } from "~/components/layout/Controls";
 import { LanguageSwitcher } from "~/components/layout/LanguageSwitcher";
 import { Logo } from "~/components/layout/Logo";
 import { ThemeToggle } from "~/components/layout/ThemeToggle";
@@ -16,8 +17,10 @@ export default async function AuthLayout({
     <main className="relative isolate flex min-h-dvh flex-col items-center justify-center bg-muted px-4 py-16 dark:bg-background">
       <div className="month-grid absolute inset-0 -z-10" aria-hidden="true" />
       <div className="absolute right-3 top-3 flex">
-        <ThemeToggle />
-        <LanguageSwitcher />
+        <Controls>
+          <ThemeToggle />
+          <LanguageSwitcher />
+        </Controls>
       </div>
       <div className="w-full max-w-[26rem] rounded-lg bg-card p-6 shadow-overlay sm:p-8">
         <div className="mb-6 text-center">

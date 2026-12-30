@@ -94,11 +94,14 @@ function UsersSection({ currentUserId }: { currentUserId: string }) {
                 <div className="flex items-center gap-3">
                   <Avatar name={u.name} className="size-8" />
                   <div className="min-w-0 [overflow-wrap:anywhere]">
-                    <span className="font-medium">{u.name}</span>
+                    <span className="mr-2 font-medium">{u.name}</span>
                     {u.id === currentUserId && (
-                      <span className="lozenge ml-2 bg-neutral text-muted-foreground">{t("you")}</span>
+                      <span className="lozenge bg-neutral text-muted-foreground">{t("you")}</span>
                     )}
-                    <span className="block text-muted-foreground md:hidden">{u.email}</span>
+                    {/* A narrow column breaks an address after its @, not inside a word. */}
+                    <span className="block text-muted-foreground md:hidden">
+                      {u.email.split("@")[0]}@<wbr />{u.email.split("@")[1]}
+                    </span>
                   </div>
                 </div>
               </td>
@@ -248,7 +251,7 @@ function ProjectsSection() {
       ) : projects.length === 0 ? (
         <Notice icon={FolderPlus} title={t("project.noProjects")} text={t("project.noProjectsText")} />
       ) : (
-        <ul className="overflow-hidden rounded-lg border border-border bg-card text-sm">
+        <ul className="overflow-hidden rounded-lg border border-border bg-card">
           {projects.map((p) => (
             <li
               key={p.id}

@@ -434,6 +434,14 @@ select option {
     padding: 0.25rem 0.75rem;
     outline: none;
   }
+  select option[data-status]::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-right: 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--s-line);
+  }
   select option::checkmark {
     display: none;
   }
@@ -713,7 +721,7 @@ body:has(dialog:modal) > .toaster {
 }
 .fc-event.fc-h-event .fc-event-main,
 .fc-event.fc-v-event .fc-event-main {
-  padding: 0.25rem 0.375rem 0.25rem 0.5625rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.5625rem;
   color: var(--foreground);
   font-size: 0.8125rem;
   line-height: 1.125rem;
@@ -746,14 +754,15 @@ body:has(dialog:modal) > .toaster {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 0.375rem;
-  max-height: 1.25rem; /* a label that does not fit goes, the time stays */
-  overflow: hidden;
+  gap: 0 0.25rem;
 }
 .fc-event .meta .lozenge {
+  display: block;
   min-height: 1rem;
-  padding: 0 0.25rem;
+  overflow: hidden;
+  padding: 0 0.1875rem;
   line-height: 1rem;
+  text-overflow: ellipsis;
 }
 /* A closed one steps back. */
 .fc-event.closed .what {
@@ -770,14 +779,27 @@ body:has(dialog:modal) > .toaster {
 .fc .fc-daygrid-event-harness > .fc-daygrid-event {
   margin-inline: 0;
 }
+/* Two lines in the week: the axis shows the time already, so the label comes first. */
+.fc-timegrid-event .what {
+  -webkit-line-clamp: 1;
+}
+.fc-timegrid-event .meta {
+  max-height: 1rem;
+  overflow: hidden;
+}
 .fc-timegrid-event .meta .lozenge {
-  display: none;
+  order: -1;
 }
 @media (width < 48rem) {
-  /* A cell has room for the time only. */
+  /* A cell has room for the time only. The rest is there for a screen reader. */
   .fc .fc-daygrid-event .what,
   .fc .fc-daygrid-event .lozenge {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .fc .fc-daygrid-event .fc-event-main {
     padding: 0.125rem 0 0.125rem 0.375rem;
@@ -803,6 +825,13 @@ body:has(dialog:modal) > .toaster {
 }
 .fc .fc-daygrid-more-link:hover {
   background-color: var(--hover);
+}
+@media (width < 48rem) {
+  .fc .fc-daygrid-more-link {
+    min-height: 2.5rem;
+    padding: 0.625rem 0.125rem;
+    line-height: 1.25rem;
+  }
 }
 
 /* The window behind it. CalendarView moves it to <body>, so there is no `.fc`

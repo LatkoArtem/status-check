@@ -27,7 +27,7 @@ export function Due({
   const { key, days } = dueIn(commitment.deadline);
   const late = key === "overdue" || key === "overdueToday";
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap", late && "font-medium text-destructive", className)}>
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap", className, late && "font-medium text-destructive")}>
       {late && <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />}
       {t(key, { days })}
     </span>

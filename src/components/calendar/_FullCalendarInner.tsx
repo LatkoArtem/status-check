@@ -7,7 +7,7 @@ import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
 import ukLocale from "@fullcalendar/core/locales/uk";
 import enGbLocale from "@fullcalendar/core/locales/en-gb";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Lozenge } from "~/components/commitment/Status";
 import { type CommitmentStatus } from "~/server/db/schema";
@@ -17,6 +17,8 @@ import type {
   EventInput,
 } from "@fullcalendar/core";
 import type { DateClickArg } from "@fullcalendar/interaction";
+
+const MORNING = "08:00:00";
 
 interface FullCalendarInnerProps {
   events: EventInput[];
@@ -38,7 +40,12 @@ export default function FullCalendarInner({
   // відображення", "Тиж", weekday names, etc.
   const fcLocale = locale === "uk" ? ukLocale : enGbLocale;
   // Seven columns do not fit names on a phone, so it starts with the list.
+  const calendar = useRef<FullCalendar>(null);
   const [week, setWeek] = useState(false);
+  // The week gets its height, and with it the scroll, only after its first render.
+  useEffect(() => {
+    if (week) calendar.current?.getApi().scrollToTime(MORNING);
+  }, [week]);
   const [phone] = useState(() => window.matchMedia("(max-width: 767px)").matches);
 
   // Half an hour long, so that the week view has something to draw. It ends on the
@@ -52,6 +59,7 @@ export default function FullCalendarInner({
   return (
     <div>
       <FullCalendar
+        ref={calendar}
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
         initialView={phone ? "listWeek" : "dayGridMonth"}
         locale={fcLocale}
@@ -138,7 +146,7 @@ export default function FullCalendarInner({
         // up the visible area.
         slotMinTime="00:00:00"
         slotMaxTime="24:00:00"
-        scrollTime="08:00:00"
+        scrollTime={MORNING}
         // Hide the "all-day" row — our model requires a concrete deadline
         // timestamp, so there is no all-day concept and the row is always
         // empty (and not droppable). Removing it declutters the week view.

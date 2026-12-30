@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE, holdFirstAnswer } from "./helpers";
+import { BASE, holdFirstAnswer, openAccount, openLook, psql, readUsers } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
@@ -15,11 +15,52 @@ test.describe("Layout — sidebar + header", () => {
     await expect(page.locator("aside a:has-text('Налаштування')")).toBeVisible();
   });
 
-  test("header is rendered with logout button", async ({ page }) => {
-    await expect(page.locator("header")).toBeVisible();
-    await expect(
-      page.locator("button[aria-label='Вийти'], button[aria-label='Sign out']"),
-    ).toBeVisible();
+  test("the account menu says who is signed in and has the way out", async ({ page }) => {
+    await openAccount(page);
+    await expect(page.locator("#account-menu")).toContainText("QA Admin");
+    await expect(page.locator("#account-menu")).toContainText("Адміністратор");
+    await expect(page.getByRole("button", { name: "Вийти" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Вийти" })).toBeHidden();
+  });
+
+  test("the side menu folds, stays folded after a reload and keeps its names", async ({ page }) => {
+    const menu = page.locator("aside");
+    const toggle = page.getByRole("button", { name: "Бічне меню" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const width = async () => (await menu.boundingBox())!.width;
+    expect(await width()).toBeGreaterThan(200);
+    await toggle.click();
+    expect(await width()).toBeLessThan(80);
+    await page.reload();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(await width()).toBeLessThan(80);
+    await menu.getByRole("link", { name: "Зобов'язання" }).click();
+    await expect(page).toHaveURL(/\/uk\/commitments/);
+  });
+
+  test("on a tablet the side menu starts folded and opens", async ({ page }) => {
+    await page.setViewportSize({ width: 834, height: 1112 });
+    await page.reload();
+    const toggle = page.getByRole("button", { name: "Бічне меню" });
+    const width = async () => (await page.locator("aside").boundingBox())!.width;
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(await width()).toBeLessThan(80);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(await width()).toBeGreaterThan(200);
+  });
+
+  test("a project in the side menu filters the list", async ({ page }) => {
+    const project = page.locator("aside").getByRole("button", { name: "Office move" });
+    await page.goto(`${BASE}/uk/settings`);
+    await project.click();
+    await expect(page).toHaveURL(/\/uk\/commitments/);
+    await expect(project).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("tr", { hasText: "Sign the office lease" })).toBeVisible();
+    await expect(page.locator("tr", { hasText: "Check crash reports" })).toHaveCount(0);
+    await project.click();
+    await expect(page.locator("tr", { hasText: "Check crash reports" })).toBeVisible();
   });
 
   test("header buttons stay in place when the user name loads", async ({ page }) => {
@@ -28,8 +69,8 @@ test.describe("Layout — sidebar + header", () => {
     const release = await holdFirstAnswer(page, "user.me");
     await page.goto(`${BASE}/uk/calendar`);
     await page.locator(".fc").waitFor();
-    const name = page.locator("header").getByText("Адміністратор");
-    const button = page.locator("header button:has-text('EN')");
+    const name = page.getByRole("button", { name: "Акаунт: QA Admin" });
+    const button = page.getByRole("button", { name: "Змінити мову" });
     await expect(name).toHaveCount(0);
     const before = await button.boundingBox();
     release();
@@ -40,7 +81,9 @@ test.describe("Layout — sidebar + header", () => {
   test("navigating to commitments updates active nav", async ({ page }) => {
     await page.click("aside a:has-text('Зобов\\'язання')");
     await expect(page).toHaveURL(/\/uk\/commitments/);
-    await expect(page.locator("aside a:has-text('Зобов\\'язання')")).toHaveClass(/bg-accent/);
+    const current = page.locator("aside a[aria-current='page']");
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveText("Зобов'язання");
   });
 });
 
@@ -70,11 +113,14 @@ test.describe("i18n — locale switch", () => {
   test("switching locale changes URL and text", async ({ page }) => {
     await page.goto(`${BASE}/uk/calendar`);
     await expect(page.locator("h1")).toContainText("Календар");
-    await page.click("button:has-text('EN')");
+    const language = page.getByRole("button", { name: /^(Змінити мову|Switch language)/ });
+    await openLook(page);
+    await language.click();
     await expect(page).toHaveURL(/\/en\/calendar/);
     await expect(page.locator("h1")).toContainText("Calendar");
     // Switch back
-    await page.click("button:has-text('UK')");
+    await openLook(page);
+    await language.click();
     await expect(page).toHaveURL(/\/uk\/calendar/);
     await expect(page.locator("h1")).toContainText("Календар");
   });
@@ -92,15 +138,31 @@ test.describe("Theme toggle", () => {
     await page.goto(`${BASE}/uk/calendar`);
     const html = page.locator("html");
     const initial = await html.getAttribute("class");
-    await page.click("button[aria-label='Переключити тему'], button[aria-label='Toggle theme']");
+    await openLook(page);
+    const toggle = page.getByRole("button", { name: "Переключити тему" });
+    await toggle.click();
     await page.waitForTimeout(300);
     const after = await html.getAttribute("class");
     expect(after).not.toBe(initial);
     // Toggle back
-    await page.click("button[aria-label='Переключити тему'], button[aria-label='Toggle theme']");
+    await toggle.click();
     await page.waitForTimeout(300);
     const back = await html.getAttribute("class");
     expect(back).toBe(initial);
+  });
+
+  test("the theme follows the system until someone chooses one", async ({ page }) => {
+    const html = page.locator("html");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto(`${BASE}/uk/calendar`);
+    await expect(html).toHaveClass(/dark/);
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(html).not.toHaveClass(/dark/);
+    await openLook(page);
+    await page.getByRole("button", { name: "Переключити тему" }).click();
+    await expect(html).toHaveClass(/dark/);
+    await page.reload();
+    await expect(html).toHaveClass(/dark/);
   });
 });
 
@@ -120,5 +182,28 @@ test.describe("Notifications bell", () => {
     const noNotifs = page.locator("text=Сповіщень ще немає");
     const list = page.locator("button[aria-label^='Сповіщення'] + div button").first();
     await expect(noNotifs.or(list)).toBeVisible();
+  });
+
+  test("a notification opens its commitment and counts as read", async ({ page }) => {
+    const title = `E2E Bell ${Date.now()}`;
+    psql(
+      `WITH me AS (SELECT id FROM public.profiles WHERE email = '${readUsers().admin.email}'),
+            added AS (INSERT INTO public.commitments (title, author_id, deadline)
+                      SELECT '${title}', id, NOW() + INTERVAL '9 days' FROM me RETURNING id)
+       INSERT INTO public.notifications (user_id, commitment_id, type)
+       SELECT me.id, added.id, 'assigned' FROM me, added`,
+    );
+    await page.goto(`${BASE}/uk/calendar`);
+    const bell = page.locator("button[aria-label^='Сповіщення']");
+    const item = page.locator("#notifications").getByRole("button", { name: title });
+    await bell.click();
+    await expect(item.getByRole("img", { name: "Ще не прочитано" })).toBeVisible();
+    await item.click();
+    await expect(page.locator("#notifications")).toBeHidden();
+    await expect(page.getByRole("dialog")).toContainText(title);
+    await page.keyboard.press("Escape");
+    await bell.click();
+    await expect(item).toBeVisible();
+    await expect(item.getByRole("img", { name: "Ще не прочитано" })).toHaveCount(0);
   });
 });

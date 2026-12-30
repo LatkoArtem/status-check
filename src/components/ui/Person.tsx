@@ -5,7 +5,7 @@ import { cn } from "~/lib/utils";
 const COLORS = ["#0055cc", "#206a83", "#216e4e", "#5e4db2", "#943d73", "#a54800"];
 
 const colorOf = (name: string) =>
-  COLORS[[...name].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 9973, 0) % COLORS.length];
+  COLORS[[...name].reduce((sum, letter) => (sum * 7 + letter.charCodeAt(0)) % 997, 0) % COLORS.length];
 
 /** The initials of a person, or an empty place while nobody is known. */
 export function Avatar({ name, className }: { name?: string | null; className?: string }) {

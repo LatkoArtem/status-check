@@ -12,7 +12,7 @@ export const ALL_STATUSES: CommitmentStatus[] = ["to_check", "expired", "done", 
 export function Lozenge({ status, className }: { status: CommitmentStatus; className?: string }) {
   const t = useTranslations("commitment.statuses");
   return (
-    <span data-status={status} className={cn("lozenge", className)}>
+    <span data-status={status} title={t(status)} className={cn("lozenge", className)}>
       {t(status)}
     </span>
   );
@@ -47,7 +47,7 @@ export function StatusSelect({
       className={cn("lozenge", className)}
     >
       {ALL_STATUSES.map((s) => (
-        <option key={s} value={s}>
+        <option key={s} value={s} data-status={s}>
           {t(s)}
         </option>
       ))}
