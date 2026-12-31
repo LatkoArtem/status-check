@@ -1,14 +1,4 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "@react-email/components";
+import { Card, Frame, Line, Paragraph } from "./Frame";
 import { formatDeadline } from "./format-deadline";
 
 interface DeadlineApproachingEmailProps {
@@ -25,105 +15,17 @@ export function DeadlineApproachingEmail({
   authorName,
 }: DeadlineApproachingEmailProps) {
   return (
-    <Html lang="uk">
-      <Head />
-      <Preview>⚠️ Дедлайн менш ніж за 24 години: {commitmentTitle}</Preview>
-      <Body style={body}>
-        <Container style={container}>
-          <Heading style={h1}>Status Check</Heading>
-          <Hr style={hr} />
-          <Text style={greeting}>Привіт, {recipientName}!</Text>
-          <Text style={paragraph}>
-            Нагадуємо: до дедлайну зобов’язання залишилось менше{" "}
-            <strong>24 годин</strong>.
-          </Text>
-          <Section style={commitmentBox}>
-            <Text style={commitmentTitleStyle}>{commitmentTitle}</Text>
-            <Text style={deadlineText}>📅 Дедлайн: {formatDeadline(deadline)}</Text>
-            <Text style={authorText}>Автор: {authorName}</Text>
-          </Section>
-          <Text style={paragraph}>
-            Будь ласка, перевірте статус виконання та оновіть його в системі.
-          </Text>
-          <Hr style={hr} />
-          <Text style={footer}>Status Check — система контролю зобов’язань</Text>
-        </Container>
-      </Body>
-    </Html>
+    <Frame preview={`Дедлайн менш ніж за 24 години: ${commitmentTitle}`} recipientName={recipientName}>
+      <Paragraph>
+        Нагадуємо: до дедлайну зобов’язання залишилось менше <strong>24 годин</strong>.
+      </Paragraph>
+      <Card title={commitmentTitle} edge="#e2483d">
+        <Line>Дедлайн: {formatDeadline(deadline)}</Line>
+        <Line>Автор: {authorName}</Line>
+      </Card>
+      <Paragraph>Будь ласка, перевірте статус виконання та оновіть його в системі.</Paragraph>
+    </Frame>
   );
 }
 
 export default DeadlineApproachingEmail;
-
-const body = {
-  backgroundColor: "#f4f4f5",
-  fontFamily: "Inter, system-ui, sans-serif",
-};
-
-const container = {
-  margin: "40px auto",
-  padding: "32px",
-  backgroundColor: "#ffffff",
-  borderRadius: "8px",
-  maxWidth: "560px",
-};
-
-const h1 = {
-  color: "#09090b",
-  fontSize: "20px",
-  fontWeight: "700",
-  margin: "0 0 16px",
-};
-
-const hr = {
-  borderColor: "#e4e4e7",
-  margin: "16px 0",
-};
-
-const greeting = {
-  color: "#09090b",
-  fontSize: "15px",
-  margin: "0 0 8px",
-};
-
-const paragraph = {
-  color: "#71717a",
-  fontSize: "14px",
-  margin: "0 0 16px",
-  lineHeight: "1.6",
-};
-
-const commitmentBox = {
-  backgroundColor: "#fff7ed",
-  borderLeft: "3px solid #f97316",
-  borderRadius: "4px",
-  padding: "16px",
-  margin: "16px 0",
-};
-
-const commitmentTitleStyle = {
-  color: "#09090b",
-  fontSize: "15px",
-  fontWeight: "600",
-  margin: "0 0 6px",
-};
-
-const deadlineText = {
-  color: "#ea580c",
-  fontSize: "13px",
-  fontWeight: "500",
-  margin: "0 0 4px",
-};
-
-const authorText = {
-  color: "#71717a",
-  fontSize: "12px",
-  margin: "0",
-};
-
-const footer = {
-  color: "#a1a1aa",
-  fontSize: "12px",
-  textAlign: "center" as const,
-  margin: "0",
-};

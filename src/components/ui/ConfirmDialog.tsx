@@ -37,14 +37,14 @@ export function ConfirmDialog({
       className="max-w-[min(25rem,calc(100vw-2rem))]"
     >
       {description && (
-        <p className="mb-5 whitespace-pre-line text-muted-foreground">{description}</p>
+        <p className="mb-6 whitespace-pre-line text-muted-foreground">{description}</p>
       )}
       <div className="flex justify-end gap-2">
         <button
           onClick={onCancel}
           disabled={isPending}
           data-autofocus={destructive || undefined}
-          className="btn"
+          className="btn btn-subtle"
         >
           {t("cancel")}
         </button>

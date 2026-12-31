@@ -2,334 +2,548 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The side menu is narrow. The state is on <html>, see src/store/nav.ts. */
+@custom-variant collapsed {
+  @media (width >= 48rem) {
+    [data-nav="collapsed"] & {
+      @slot;
+    }
+  }
+}
+
+/* ── Tokens ───────────────────────────────────────────────────────────────
+ *
+ * Every colour, radius, shadow and control size of the app is here, once for
+ * the light theme and once for the dark one. Components use only these names.
+ */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-subtle: var(--subtle);
+  --color-hover: var(--hover);
+  --color-neutral: var(--neutral);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-
-  --color-dust: var(--dust);
-  --color-status-to-check: var(--status-to-check);
-  --color-status-expired: var(--status-expired);
-  --color-status-done: var(--status-done);
-  --color-status-not-actual: var(--status-not-actual);
-  --color-status-ideas-backlog: var(--status-ideas-backlog);
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --shadow-raised: var(--raised);
+  --shadow-overlay: var(--overlay);
 }
 
 :root {
-  --background: #f4f6ff;
-  --foreground: #0c0f18;
+  color-scheme: light;
+  --font-ui: var(--font-cyrillic), var(--font-latin), system-ui, sans-serif;
+  --background: #ffffff;
+  --foreground: #172b4d;
   --card: #ffffff;
-  --card-foreground: #0c0f18;
   --popover: #ffffff;
-  --popover-foreground: #0c0f18;
-  --primary: #2660f0;
+  --muted: #f7f8f9; /* the second surface: side menu, table head */
+  --muted-foreground: #44546f;
+  --subtle: #626f86;
+  --neutral: #091e420f; /* a button at rest */
+  --hover: #091e420f;
+  --pressed: #091e4224;
+  --selected: #e9f2ff;
+  --selected-foreground: #0055cc;
+  --primary: #0c66e4;
+  --primary-hover: #0055cc;
   --primary-foreground: #ffffff;
-  --secondary: #e8ecfa;
-  --secondary-foreground: #0c0f18;
-  --muted: #e8ecfa;
-  --muted-foreground: #48506a;
-  --accent: #e8ecfa;
-  --accent-foreground: #0c0f18;
-  --destructive: #b8320f;
+  --destructive: #ae2e24;
+  --destructive-solid: #c9372c;
+  --destructive-solid-hover: #ae2e24;
   --destructive-foreground: #ffffff;
-  --border: #d3d9ec;
-  --input: #7b84a3; /* the edge of a field or a button: 3:1 on the card */
-  --ring: #2660f0;
-  --dust: #9a5400;
-  --status-to-check: #2660f0;
-  --status-expired: #cf3a12;
-  --status-done: #0f8060;
-  --status-not-actual: #6b7391;
-  --status-ideas-backlog: #9332c4;
-  --radius: 0.5rem;
+  --warning: #974f0c;
+  --success: #1f845a;
+  --border: #dcdfe4;
+  --input: #8590a2; /* the edge of a field: 3:1 on the page */
+  --ring: #388bff;
+  --raised: 0 1px 1px #091e4240, 0 0 1px #091e424f;
+  --overlay: 0 8px 12px #091e4226, 0 0 1px #091e424f;
+  --control: 2rem;
+
+  --blue-soft: #e0ecff;
+  --blue-text: #0055cc;
+  --blue-line: #1d7afc;
+  --red-soft: #ffe2df;
+  --red-text: #ae2e24;
+  --red-line: #e2483d;
+  --green-soft: #cdf6e2;
+  --green-text: #216e4e;
+  --green-line: #22a06b;
+  --grey-soft: #e9ebee;
+  --grey-text: #44546f;
+  --grey-line: #8590a2;
+  --purple-soft: #ebe6ff;
+  --purple-text: #5e4db2;
+  --purple-line: #8270db;
 }
 
 .dark {
-  --background: #000000;
-  --foreground: #f4f6ff;
-  --card: #0c0f18;
-  --card-foreground: #f4f6ff;
-  --popover: #151a28;
-  --popover-foreground: #f4f6ff;
-  --primary: #2660f0;
-  --primary-foreground: #ffffff;
-  --secondary: #151a28;
-  --secondary-foreground: #f4f6ff;
-  --muted: #151a28;
-  --muted-foreground: #b3b9cf;
-  --accent: #1c2334;
-  --accent-foreground: #f4f6ff;
-  --destructive: #ff8a66;
-  --destructive-foreground: #1a0500;
-  --border: #262b3d;
-  --input: #66708f;
-  --ring: #8fb4ff;
-  --dust: #ffb35c;
-  --status-to-check: #5b8cff;
-  --status-expired: #ff6b42;
-  --status-done: #2fb98a;
-  --status-not-actual: #8d95b3;
-  --status-ideas-backlog: #c77dff;
+  color-scheme: dark;
+  --background: #1d2125;
+  --foreground: #c7d1db;
+  --card: #22272b;
+  --popover: #282e33;
+  --muted: #22272b;
+  --muted-foreground: #9fadbc;
+  --subtle: #8c9bab;
+  --neutral: #a1bdd914;
+  --hover: #a1bdd914;
+  --pressed: #a6c5e229;
+  --selected: #1c2b41;
+  --selected-foreground: #85b8ff;
+  --primary: #579dff;
+  --primary-hover: #85b8ff;
+  --primary-foreground: #1d2125;
+  --destructive: #fd9891;
+  --destructive-solid: #f87168;
+  --destructive-solid-hover: #fd9891;
+  --destructive-foreground: #1d2125;
+  --warning: #f5cd47;
+  --success: #4bce97;
+  --border: #39424a;
+  --input: #738496;
+  --ring: #85b8ff;
+  --raised: 0 0 0 1px #39424a;
+  --overlay: 0 0 0 1px #39424a, 0 8px 12px #0304045c;
+
+  --blue-soft: #0e2f5c;
+  --blue-text: #9ec7ff;
+  --blue-line: #579dff;
+  --red-soft: #55231f;
+  --red-text: #ffb3ac;
+  --red-line: #f15b50;
+  --green-soft: #17402f;
+  --green-text: #7ee2b8;
+  --green-line: #2abb7f;
+  --grey-soft: #38414a;
+  --grey-text: #b6c2cf;
+  --grey-line: #738496;
+  --purple-soft: #352c63;
+  --purple-text: #c5baf7;
+  --purple-line: #9f8fef;
 }
 
-/* ── Shared controls: 40 px high, so a finger hits them ────────────────── */
+/* A finger needs more room than a mouse. */
+@media (width < 48rem), (pointer: coarse) {
+  :root {
+    --control: 2.5rem;
+  }
+}
+
+/* The colours of a status. The word is always next to them. */
+[data-status="to_check"],
+.status-to_check {
+  --s-soft: var(--blue-soft);
+  --s-text: var(--blue-text);
+  --s-line: var(--blue-line);
+}
+[data-status="expired"],
+.status-expired {
+  --s-soft: var(--red-soft);
+  --s-text: var(--red-text);
+  --s-line: var(--red-line);
+}
+[data-status="done"],
+.status-done {
+  --s-soft: var(--green-soft);
+  --s-text: var(--green-text);
+  --s-line: var(--green-line);
+}
+[data-status="not_actual"],
+.status-not_actual {
+  --s-soft: var(--grey-soft);
+  --s-text: var(--grey-text);
+  --s-line: var(--grey-line);
+}
+[data-status="ideas_backlog"],
+.status-ideas_backlog {
+  --s-soft: var(--purple-soft);
+  --s-text: var(--purple-text);
+  --s-line: var(--purple-line);
+}
+
+/* ── Shared controls ───────────────────────────────────────────────────── */
 @utility btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0.375rem 0.875rem;
-  border: 1px solid var(--input);
-  border-radius: var(--radius-md);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--foreground);
-  &:hover:not(:disabled) {
-    background-color: var(--accent);
-  }
-  &:disabled {
-    opacity: 0.5;
-  }
-}
-@utility btn-primary {
-  border-color: transparent;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  &:hover:not(:disabled) {
-    background-color: #1d4fd0;
-  }
-}
-@utility btn-danger {
-  border-color: transparent;
-  background-color: var(--destructive);
-  color: var(--destructive-foreground);
-  &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--destructive) 85%, var(--foreground));
-  }
-}
-@utility btn-icon {
-  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-md);
+  gap: 0.375rem;
+  min-height: var(--control);
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  background-color: var(--neutral);
+  &:hover:not(:disabled) {
+    --muted-foreground: var(--foreground); /* 4.5:1 on the darker button */
+    background-color: var(--pressed);
+  }
+  &:active:not(:disabled) {
+    background-color: var(--border);
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+  &[aria-pressed="true"] {
+    background-color: var(--selected);
+    color: var(--selected-foreground);
+    box-shadow: inset 0 0 0 1px var(--selected-foreground);
+  }
+}
+@utility btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background-color: var(--primary-hover);
+  }
+}
+@utility btn-danger {
+  background-color: var(--destructive-solid);
+  color: var(--destructive-foreground);
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background-color: var(--destructive-solid-hover);
+  }
+}
+@utility btn-subtle {
+  background-color: transparent;
+}
+@utility btn-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: var(--radius-sm);
   color: var(--muted-foreground);
   &:hover:not(:disabled) {
-    background-color: var(--accent);
+    background-color: var(--hover);
     color: var(--foreground);
+  }
+  &:active:not(:disabled) {
+    background-color: var(--pressed);
+  }
+  &[aria-expanded="true"] {
+    background-color: var(--selected);
+    color: var(--selected-foreground);
+  }
+}
+@utility link {
+  color: var(--selected-foreground);
+  &:hover {
+    text-decoration: underline;
   }
 }
 @utility input {
   width: 100%;
-  min-height: 2.5rem;
-  padding: 0.375rem 0.75rem;
+  min-height: var(--control);
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--input);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background-color: var(--background);
   color: var(--foreground);
-  font-size: 1rem; /* a phone zooms into anything smaller */
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  &::placeholder {
+    color: var(--subtle);
+    opacity: 1;
+  }
+  &:hover:not(:disabled, :focus) {
+    background-color: var(--muted);
+  }
   &[aria-invalid="true"] {
     border-color: var(--destructive);
+    box-shadow: inset 0 0 0 1px var(--destructive);
+  }
+  @media (width < 48rem) {
+    font-size: 1rem; /* a phone zooms into anything smaller */
   }
 }
-
-* {
-  border-color: var(--border);
-  outline-color: var(--ring);
+/* A small label for a status. On a <select> it is also the button of its menu. */
+@utility lozenge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  max-width: 100%;
+  min-height: 1.25rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--s-soft);
+  color: var(--s-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
 }
 
-:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: var(--input) transparent;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+
+  /* Tailwind v4 dropped `cursor: pointer` from the default reset. */
+  button:not(:disabled),
+  a[href],
+  summary,
+  label[for],
+  select:not(:disabled),
+  input[type="color"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition: 120ms ease;
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::backdrop,
+  ::picker(select) {
     animation: none !important;
     transition: none !important;
   }
 }
 
-body {
-  font-size: 0.9375rem;
-  background-color: var(--background);
-  color: var(--foreground);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* ── Interactive defaults ─────────────────────────────────────────────────
+/* ── <select> ─────────────────────────────────────────────────────────────
  *
- * Tailwind v4 dropped `cursor: pointer` from the default reset, so non-link,
- * non-anchor interactive elements would otherwise show the default arrow.
- * Restore it for buttons / role=button / anchors with hrefs. Disabled buttons
- * keep their not-allowed cursor.
- */
-button:not(:disabled),
-[role="button"]:not([aria-disabled="true"]),
-a[href],
-summary,
-label[for],
-select:not(:disabled),
-input[type="checkbox"]:not(:disabled),
-input[type="radio"]:not(:disabled),
-input[type="submit"]:not(:disabled),
-input[type="reset"]:not(:disabled) {
-  cursor: pointer;
-}
-
-button:disabled,
-[aria-disabled="true"] {
-  cursor: not-allowed;
-}
-
-button,
-a,
-[role="button"] {
-  transition: color 200ms ease, background-color 200ms ease,
-    border-color 200ms ease, opacity 200ms ease;
-}
-
-/* ── Native <select> chevron ──────────────────────────────────────────────
- *
- * Replace the OS-default arrow with a unified chevron that follows the theme.
+ * A native list everywhere. Where the browser lets a page style the open menu
+ * (`appearance: base-select`), it looks like the other menus of the app.
  */
 select {
   appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2348506a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a869a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
   background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 0.75rem;
-  padding-right: 2rem !important;
+  background-position: right 0.5rem center;
+  background-size: 0.875rem;
+  padding-right: 1.75rem !important;
   text-overflow: ellipsis;
 }
-
-.dark select {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b3b9cf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+select.lozenge {
+  background-position: right 0.25rem center;
+  background-size: 0.75rem;
+  padding-right: 1.25rem !important;
+}
+select.lozenge:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--s-line);
+}
+/* The label stays small, and a finger still gets 40 px around it. */
+@media (width < 48rem), (pointer: coarse) {
+  select.lozenge:not(.large) {
+    border-block: 0.5rem solid transparent;
+    background-clip: padding-box;
+    min-height: 2.5rem;
+  }
+  select.lozenge:not(.large):hover {
+    box-shadow: none;
+  }
+}
+select option {
+  background-color: var(--popover);
+  color: var(--foreground);
+}
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  select::picker-icon {
+    display: none;
+  }
+  ::picker(select) {
+    margin-block: 0.25rem;
+    padding: 0.25rem 0;
+    min-width: max(anchor-size(width), 10rem);
+    max-height: 20rem;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background-color: var(--popover);
+    color: var(--foreground);
+    box-shadow: var(--overlay);
+    font: 400 0.875rem/1.25rem var(--font-ui);
+    opacity: 1;
+    transition: opacity 120ms ease;
+  }
+  @starting-style {
+    ::picker(select):popover-open {
+      opacity: 0;
+    }
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.75rem;
+    outline: none;
+  }
+  select option[data-status]::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-right: 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--s-line);
+  }
+  select option::checkmark {
+    display: none;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background-color: var(--hover);
+  }
+  select option:checked {
+    background-color: var(--selected);
+    color: var(--selected-foreground);
+    box-shadow: inset 2px 0 0 var(--selected-foreground);
+  }
+  select option:checked:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
 }
 
-/* Color input box should look like a pill, not a giant box */
-input[type="color"] {
-  cursor: pointer;
+/* ── Menus of the header ──────────────────────────────────────────────────
+ *
+ * The browser's own popover: it closes on Escape and on a click outside, and it
+ * opens before the page is ready.
+ */
+[popover].header-menu {
+  position: fixed;
+  inset: 3.25rem 0.75rem auto auto;
+  margin: 0;
+  width: min(25rem, 100vw - 1.5rem);
+  max-height: calc(100dvh - 5rem);
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  background-color: var(--popover);
+  color: var(--foreground);
+  box-shadow: var(--overlay);
+  &:popover-open {
+    animation: appear 140ms ease-out;
+  }
 }
-
-/* ── Toast animation ──────────────────────────────────────────────────────*/
-@keyframes toast-in {
+@keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: translateY(-4px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-.animate-toast {
-  animation: toast-in 180ms ease-out;
 }
 
-/* ── Dialogs ───────────────────────────────────────────────────────────── */
+/* ── Dialogs and messages ──────────────────────────────────────────────── */
+dialog[open] {
+  animation: rise 160ms ease-out;
+}
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.65);
+  background: #091e427d;
+  animation: fade 160ms ease-out;
+}
+.dark dialog::backdrop {
+  background: #10121499;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 /* An open dialog covers the page and shows the messages itself. */
 body:has(dialog:modal) > .toaster {
   display: none;
 }
+.toast {
+  animation: rise 180ms ease-out;
+}
 
-/* ── FullCalendar theming ─────────────────────────────────────────────────
+/* The sign-in page stands on an empty month. */
+.month-grid {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 10rem 7rem;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 70% 65% at center, #000, transparent);
+}
+
+/* ── FullCalendar ─────────────────────────────────────────────────────────
  *
- * FullCalendar ships its own CSS that doesn't know about our theme tokens.
- * These rules re-bind its surfaces, borders, text colors and interactive
- * elements (header buttons, "more" popover, list view, time grid) to the
- * design tokens so it looks correct in both light and dark mode.
- *
- * Scoped under `.fc` so we don't accidentally style unrelated elements.
+ * FullCalendar ships its own CSS that does not know about the tokens. These
+ * rules bind its surfaces, buttons, events and the "+more" window to them.
  */
 .fc {
   --fc-border-color: var(--border);
   --fc-page-bg-color: var(--card);
   --fc-neutral-bg-color: var(--muted);
   --fc-neutral-text-color: var(--muted-foreground);
-  --fc-today-bg-color: color-mix(in srgb, var(--dust) 9%, transparent);
-  --fc-now-indicator-color: var(--dust);
-  --fc-event-bg-color: var(--primary);
-  --fc-event-border-color: var(--primary);
-  --fc-event-text-color: var(--primary-foreground);
-  --fc-button-bg-color: var(--card);
-  --fc-button-border-color: var(--border);
-  --fc-button-text-color: var(--foreground);
-  --fc-button-hover-bg-color: var(--accent);
-  --fc-button-hover-border-color: var(--border);
-  --fc-button-active-bg-color: var(--primary);
-  --fc-button-active-border-color: var(--primary);
+  --fc-today-bg-color: transparent;
+  --fc-now-indicator-color: var(--red-line);
+  --fc-highlight-color: var(--selected);
   color: var(--foreground);
 }
 
-/* Header toolbar buttons (prev / next / today / month / week / list) */
-.fc .fc-button {
-  min-height: 2.5rem;
-  min-width: 2.5rem;
-  background-color: transparent;
-  border: 1px solid var(--input);
-  color: var(--foreground);
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-md);
-  box-shadow: none !important;
-  text-transform: none;
-}
-.fc .fc-button:hover:not(:disabled) {
-  background-color: var(--accent);
-  border-color: var(--input);
-  color: var(--foreground);
-}
-.fc .fc-button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-  z-index: 1;
-}
-.fc .fc-button-primary:not(:disabled).fc-button-active,
-.fc .fc-button-primary:not(:disabled):active {
-  background-color: var(--accent);
-  border-color: var(--foreground);
-  color: var(--foreground);
-}
-.fc .fc-button:disabled {
-  opacity: 0.5;
-}
-
-/* Toolbar title */
-/* On a phone the three groups of buttons do not fit in one row. */
+/* Toolbar */
 .fc .fc-toolbar {
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -340,247 +554,367 @@ body:has(dialog:modal) > .toaster {
 .fc .fc-toolbar-chunk {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 .fc .fc-toolbar-chunk > * {
   margin: 0;
 }
-@media (max-width: 767px) {
-  .fc .fc-button {
-    padding: 0.25rem 0.5rem;
-  }
-}
-
 .fc .fc-toolbar-title {
   font-size: 1.125rem;
   font-weight: 600;
+  line-height: 1.5rem;
+}
+.fc .fc-toolbar-title::first-letter {
+  text-transform: uppercase;
+}
+.fc .fc-button {
+  min-height: var(--control);
+  min-width: var(--control);
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--neutral);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-transform: none;
+}
+.fc .fc-button:hover:not(:disabled) {
+  background-color: var(--pressed);
   color: var(--foreground);
 }
-
-/* Grid surfaces */
-.fc .fc-scrollgrid,
-.fc .fc-scrollgrid-section > * {
-  border-color: var(--border);
+.fc .fc-prev-button,
+.fc .fc-next-button {
+  padding: 0;
 }
-.fc .fc-col-header-cell,
-.fc .fc-daygrid-day,
-.fc .fc-timegrid-slot,
-.fc .fc-list-day,
-.fc .fc-list-day-cushion {
+.fc .fc-prev-button:not(:hover),
+.fc .fc-next-button:not(:hover) {
   background-color: transparent;
 }
+.fc .fc-button .fc-icon {
+  font-size: 1.25rem;
+  vertical-align: middle;
+}
+.fc .fc-button:disabled {
+  background-color: var(--neutral);
+  color: var(--muted-foreground);
+  opacity: 0.5;
+}
+.fc .fc-button:focus,
+.fc .fc-button:active:focus {
+  box-shadow: none !important;
+}
+.fc .fc-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  z-index: 1;
+}
+/* Month, week, list: one switch */
+.fc .fc-button-group:has(.fc-listWeek-button) {
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background-color: var(--neutral);
+}
+.fc .fc-button-group:has(.fc-listWeek-button) > .fc-button {
+  min-height: calc(var(--control) - 4px);
+  margin: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+}
+.fc .fc-button-group:has(.fc-listWeek-button) > .fc-button.fc-button-active {
+  background-color: var(--card);
+  color: var(--selected-foreground);
+  box-shadow: var(--raised) !important;
+}
+@media (width < 48rem) {
+  .fc .fc-toolbar-chunk {
+    width: 100%;
+  }
+  .fc .fc-toolbar-chunk > .fc-button-group:last-child {
+    margin-left: auto;
+  }
+  .fc .fc-button-group:has(.fc-listWeek-button) {
+    padding: 0;
+  }
+  .fc .fc-button-group:has(.fc-listWeek-button) > .fc-button {
+    min-height: var(--control);
+  }
+}
+
+/* Grid */
+.fc .fc-scrollgrid {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.fc .fc-col-header-cell {
+  background-color: var(--muted);
+}
 .fc .fc-col-header-cell-cushion {
+  padding: 0.375rem 0.25rem;
   color: var(--muted-foreground);
   font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 0.5rem 0.25rem;
+  font-weight: 600;
+}
+.fc .fc-daygrid-day-frame {
+  min-height: max(6.5rem, (100dvh - 19.5rem) / 5);
+}
+.fc .fc-daygrid-day-top {
+  padding: 0.25rem 0.25rem 0.125rem;
 }
 .fc .fc-daygrid-day-number {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.25rem;
+  border-radius: 1rem;
   color: var(--muted-foreground);
   font-size: 0.8125rem;
-  padding: 0.25rem 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.fc .fc-day-other,
+.fc .fc-daygrid-day:is(.fc-day-sat, .fc-day-sun) {
+  background-color: var(--muted);
 }
 .fc .fc-day-other .fc-daygrid-day-top {
   opacity: 1;
 }
-.fc .fc-day-other {
-  background-color: color-mix(in srgb, var(--muted) 45%, transparent);
+.fc .fc-day-other .fc-daygrid-day-number {
+  color: var(--subtle);
 }
-.fc .fc-day-today .fc-daygrid-day-number,
+.fc .fc-daygrid-day:hover {
+  background-color: color-mix(in srgb, var(--selected) 45%, var(--card));
+}
+.fc .fc-day-today .fc-daygrid-day-number {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
 .fc .fc-day-today .fc-col-header-cell-cushion {
-  color: var(--dust);
-  font-weight: 700;
+  color: var(--selected-foreground);
 }
 
 /* Time grid */
+.fc .fc-timegrid-slot {
+  height: 1.75rem;
+}
 .fc .fc-timegrid-slot-label-cushion,
 .fc .fc-timegrid-axis-cushion {
-  color: var(--muted-foreground);
+  color: var(--subtle);
   font-size: 0.75rem;
-}
-.fc .fc-timegrid-event {
-  border-radius: 0.25rem;
-  padding: 0.125rem 0.25rem;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Events: the colour of the status is a line on the left and a light tint. */
+/* Events: a thin card, the colour of the status on its left edge. */
 .fc-event.fc-h-event,
 .fc-event.fc-v-event {
   overflow: hidden;
-  border-width: 0 0 0 3px;
-  border-radius: 0.25rem;
-  padding: 0.1875rem 0.375rem;
-  font-size: 0.8125rem;
-  line-height: 1.3;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--popover);
+  box-shadow:
+    inset 3px 0 0 var(--s-line),
+    var(--raised);
   cursor: pointer;
+}
+.fc-event.fc-h-event .fc-event-main,
+.fc-event.fc-v-event .fc-event-main {
+  padding: 0.25rem 0.25rem 0.25rem 0.5625rem;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }
 .fc-event.fc-h-event:hover,
 .fc-event.fc-v-event:hover {
-  filter: brightness(1.15);
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+.fc-event.fc-h-event::before {
+  content: none;
 }
 .fc-event:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
-.fc-event .who {
-  display: block;
-  color: var(--muted-foreground);
-}
-/* A closed one steps back. The word for its status is in the list and the card. */
-.fc-event.closed {
-  color: var(--muted-foreground);
-}
-.fc-event.closed .what {
-  text-decoration: line-through;
-}
-/* Month view. A cell is too narrow for a whole title, so the title goes on to
-   the next lines. A phone has room for the time only. */
-.fc-daygrid-event .when {
-  font-variant-numeric: tabular-nums;
-  color: var(--muted-foreground);
-}
-.fc-daygrid-event .what,
-.fc-timegrid-event .what {
+.fc-event .what {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  font-weight: 500;
   white-space: normal;
 }
-.fc-daygrid-event .who,
-.fc-timegrid-event .who {
-  display: none;
+.fc-event .when {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
-@media (max-width: 767px) {
-  .fc .fc-daygrid-event {
-    padding: 0.125rem 0 0.125rem 0.1875rem;
-    font-size: 0.75rem;
+.fc-event .meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.25rem;
+}
+.fc-event .meta .lozenge {
+  display: block;
+  min-height: 1rem;
+  overflow: hidden;
+  padding: 0 0.1875rem;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+}
+/* A closed one steps back. */
+.fc-event.closed .what {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.fc-daygrid-event {
+  margin-bottom: 0.25rem;
+}
+.fc .fc-daygrid-day-events {
+  min-height: 1.5rem;
+  margin: 0 0.25rem;
+}
+.fc .fc-daygrid-event-harness > .fc-daygrid-event {
+  margin-inline: 0;
+}
+/* Two lines in the week: the axis shows the time already, so the label comes first. */
+.fc-timegrid-event .what {
+  -webkit-line-clamp: 1;
+}
+.fc-timegrid-event .meta {
+  max-height: 1rem;
+  overflow: hidden;
+}
+.fc-timegrid-event .meta .lozenge {
+  order: -1;
+}
+@media (width < 48rem) {
+  /* A cell has room for the time only. The rest is there for a screen reader. */
+  .fc .fc-daygrid-event .what,
+  .fc .fc-daygrid-event .lozenge {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  .fc .fc-daygrid-event .what {
-    display: none;
+  .fc .fc-daygrid-event .fc-event-main {
+    padding: 0.125rem 0 0.125rem 0.375rem;
+  }
+  .fc .fc-daygrid-event .when {
+    color: var(--foreground);
+  }
+  .fc .fc-daygrid-day-frame {
+    min-height: 5rem;
+  }
+  .fc .fc-daygrid-day-events {
+    margin: 0 1px;
   }
 }
 
-/* "+more" link */
+/* "+2 more" */
 .fc .fc-daygrid-more-link {
-  color: var(--foreground);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+  color: var(--muted-foreground);
   font-size: 0.75rem;
-  font-weight: 500;
-  padding: 0 0.25rem;
+  font-weight: 600;
 }
 .fc .fc-daygrid-more-link:hover {
-  color: var(--foreground);
-  background-color: var(--accent);
-  border-radius: 0.25rem;
+  background-color: var(--hover);
+}
+@media (width < 48rem) {
+  .fc .fc-daygrid-more-link {
+    min-height: 2.5rem;
+    padding: 0.625rem 0.125rem;
+    line-height: 1.25rem;
+  }
 }
 
-/* "more" popover (the floating list when you click +n more)
- *
- * The popover itself doesn't scroll — the BODY does. That way the sticky
- * header (date + close button) stays visible while the user scrolls events.
- */
-/* Popover selectors are intentionally NOT prefixed with `.fc` — at runtime
-   we re-parent the popover to <body> so it can escape FullCalendar's
-   overflow:hidden viewport. Once it's outside `.fc`, the `.fc` prefix would
-   never match. */
+/* The window behind it. CalendarView moves it to <body>, so there is no `.fc`
+   in front of these. The body scrolls, the header with the date stays. */
 .fc-popover {
-  background-color: var(--popover);
-  color: var(--popover-foreground);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+  z-index: 30 !important;
   display: flex;
   flex-direction: column;
-  max-width: min(22rem, calc(100vw - 1rem));
-  max-height: min(22rem, calc(100vh - 4rem));
+  width: 18rem;
+  max-width: calc(100vw - 1rem);
   overflow: hidden;
-  z-index: 30;
-}
-/* Today's-cell semi-transparent bg bleeds through unless we override it. */
-.fc-popover.fc-day-today {
+  border: 0;
+  border-radius: var(--radius-lg);
   background-color: var(--popover) !important;
-}
-.fc-popover-header {
-  background-color: var(--muted);
   color: var(--foreground);
-  padding: 0.5rem 0.75rem;
+  box-shadow: var(--overlay) !important;
+}
+.fc-popover .fc-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0.25rem 0.75rem;
+  background: none;
   font-size: 0.875rem;
   font-weight: 600;
-  border-bottom: 1px solid var(--border);
-  flex: 0 0 auto;
 }
-.fc-popover-close {
+.fc-popover .fc-popover-close {
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: var(--radius-sm);
   color: var(--muted-foreground);
   opacity: 1;
   cursor: pointer;
 }
-.fc-popover-close:hover {
-  color: var(--foreground);
+.fc-popover .fc-popover-close:hover {
+  background-color: var(--hover);
 }
-.fc-popover-body {
-  padding: 0.375rem 0.5rem;
+.fc-popover .fc-popover-body {
+  max-height: 16rem;
+  padding: 0.25rem 0.75rem 0.75rem;
   overflow-y: auto;
-  /* A few rows; anything beyond that scrolls. */
-  max-height: 14rem;
-}
-/* Subtle scrollbar inside the popover so it's visible at all times */
-.fc-popover-body::-webkit-scrollbar {
-  width: 8px;
-}
-.fc-popover-body::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
-  border-radius: 4px;
-}
-.fc-popover-body::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
 }
 .fc-popover .fc-event {
-  margin: 0.25rem 0;
+  margin: 0.375rem 0 0;
 }
 
-/* List view (agenda) */
+/* List */
 .fc .fc-list {
-  border-color: var(--border);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
   background-color: var(--card);
-  color: var(--foreground);
 }
 .fc .fc-list-empty {
   background-color: var(--card);
   color: var(--muted-foreground);
 }
 .fc .fc-list-day-cushion {
-  background-color: var(--muted);
-  color: var(--foreground);
-  font-weight: 600;
-  font-size: 0.875rem;
   padding: 0.5rem 0.75rem;
+  background-color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
-.fc .fc-list-day-cushion a {
-  color: var(--foreground);
+.fc .fc-list-day.fc-day-today a {
+  color: var(--selected-foreground);
 }
 .fc .fc-list-event {
   cursor: pointer;
-  background-color: transparent !important;
-  color: var(--foreground);
 }
 .fc .fc-list-event td {
-  border-color: var(--border);
   padding: 0.625rem 0.75rem;
+  vertical-align: middle;
+  font-size: 0.875rem;
 }
 .fc .fc-list-event:hover td {
-  background-color: var(--accent);
+  background-color: var(--hover);
 }
-.fc .fc-list-event-time,
-.fc .fc-list-event-title {
-  color: var(--foreground);
-  font-size: 0.9375rem;
+.fc .fc-list-event-time {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
 }
-
-/* Tighten the day-grid event packing so titles aren't clipped to one
- * useless character. We rely on `dayMaxEvents` to collapse overflow. */
-.fc-daygrid-day-events {
-  min-height: 1.5rem;
-}
-.fc-daygrid-event {
-  margin-bottom: 1px;
+.fc .fc-list-event-graphic {
+  display: none;
 }

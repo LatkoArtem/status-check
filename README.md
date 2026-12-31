@@ -9,9 +9,9 @@ Tracks team commitments and deadlines on a shared calendar. It is for small team
 
 **[Open the live demo](https://latkoartem.github.io/status-check/en/login/)** and choose an administrator or a team member. There is nothing to sign up for: the same API and a PostgreSQL database start inside your browser tab, with an invented team. A reload brings the first data back.
 
-The interface is in English and Ukrainian. The full app starts on your computer with one command and needs no keys.
+The interface is in English and Ukrainian, with a light and a dark theme. The full app starts on your computer with one command and needs no keys.
 
-<img src="assets/screens/calendar.webp" alt="Month calendar of the demo team. Each commitment has its time and a line in the colour of its status, done ones are crossed out. Above it: 2 overdue, 6 due in the next 7 days, and filters by project, checker and status" width="100%">
+<img src="assets/screens/calendar.webp" alt="Month calendar of the demo team. Each commitment is a small card with its time, a stripe in the colour of its status and a label with the status in words. On the left are the sections and the projects, above is the search and the Create button, then 2 overdue, 6 due in the next 7 days, and filters by project, checker and status" width="100%">
 
 <img src="assets/divider.webp" alt="" width="100%">
 
@@ -19,15 +19,16 @@ The interface is in English and Ukrainian. The full app starts on your computer 
 
 - Give a commitment an executor, a checker, a project and a deadline with a time.
 - See deadlines by month, by week or as a list, and drag one to another day. Without a mouse, two buttons in the card move the deadline by a day or by a week.
+- Undo it. After an edit, a new status or a moved deadline, the message at the bottom has an Undo button that sends the old values back to the server. A deleted commitment cannot be brought back, so the app asks first.
 - Follow the status. A new commitment is open and starts as "to check". After that it can be done, expired, not relevant or an idea for the backlog. A job in the database marks overdue ones as expired every 5 minutes. A new deadline opens them again.
-- Filter by project, checker and status. The filters stay after a reload.
+- Filter by project, checker and status, or search by the title or the key of a commitment. The filters stay after a reload, the search does not.
 - Get a notification when someone assigns you, when someone changes the status, and less than 24 hours before a deadline if you are the executor or the checker. The automatic changes to expired and back send none. With a [Resend](https://resend.com) key the same messages go out by email, in Ukrainian.
 
-<img src="assets/screens/commitment.webp" alt="Card of one commitment: description, deadline, status, executor, checker, project and author, a list that changes the status and two buttons that move the deadline" width="100%">
+<img src="assets/screens/commitment.webp" alt="Card of one commitment. On the left: the description, who added it and when it last changed. On the right: a menu that changes the status, the deadline, executor, checker and project, and two buttons that move the deadline" width="100%">
 
-The list puts what needs attention first: overdue, the next 7 days, later, ideas, closed.
+The list puts what needs attention first: overdue, the next 7 days, later, ideas, closed. A click on a column sorts by it instead, and the status changes right in the row.
 
-<img src="assets/screens/list.webp" alt="Table of commitments in groups. Overdue has 2, the next 7 days have 6. Each row has a deadline, status, executor, checker and project" width="100%">
+<img src="assets/screens/list.webp" alt="Table of commitments in groups. Overdue has 2, the next 7 days have 6. Each row has a key, title, status, executor, checker, project and deadline, written as in 2 days or 3 days overdue" width="100%">
 
 On a phone the calendar opens as a list of the week, and the menu is at the bottom:
 
@@ -132,11 +133,11 @@ If you changed `APP_PORT`, put the address in front: `BASE_URL=http://localhost:
 
 The browser tests leave their own people, projects and commitments in the demo data. To get the clean demo back, run `docker compose down -v` and start the app again.
 
-GitHub Actions runs both sets together with the linter, the type check and the build. [This run](https://github.com/LatkoArtem/status-check/actions/runs/52596687225) passed 23 API tests and 341 browser checks: 68 tests in five combinations of browser and screen size, plus one that prepares the accounts.
+GitHub Actions runs both sets together with the linter, the type check and the build. [This run](https://github.com/LatkoArtem/status-check/actions/runs/52867463363) passed 24 API tests and 403 browser checks: 81 tests in five combinations of browser and screen size, plus one that prepares the accounts. Three more are skipped: column sorting on the two narrow screens, which do not have it, and dragging in the calendar on the phone, which is not tested.
 
 What was checked and how:
 
-- The app in Docker with the demo data: in a browser and with all tests.
+- The app in Docker with the demo data: with all these tests, in GitHub Actions.
 - Emails: only against a local stub server. None was sent through Resend.
 - The demo: in a browser at four widths from 360 to 1440 px, with an accessibility check (axe) on every page and window.
 - A hosted Supabase project and instant updates of the notification bell: not checked. In Docker the bell asks for news every 30 seconds.

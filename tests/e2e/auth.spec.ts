@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE, TEST_PASSWORD, readUsers, gotoLogin, gotoRegister, holdScripts, login, register, uniqueEmail } from "./helpers";
+import { BASE, TEST_PASSWORD, readUsers, gotoLogin, gotoRegister, holdScripts, login, openAccount, register, uniqueEmail } from "./helpers";
 
 test.describe("Auth — public pages", () => {
   test("login page renders all controls (uk)", async ({ page }) => {
@@ -62,6 +62,9 @@ test.describe("Auth — public pages", () => {
     await page.fill("input#confirmPassword", "differentpass1");
     await page.click("button[type='submit']");
     await expect(page.locator("text=Паролі не збігаються")).toBeVisible();
+    // The message belongs to its field, also for a screen reader.
+    await expect(page.locator("#confirmPassword")).toHaveAccessibleDescription("Паролі не збігаються");
+    await expect(page.locator("#password")).toHaveAccessibleDescription("");
   });
 
   test("register: password-too-short validation", async ({ page }) => {
@@ -146,9 +149,8 @@ test.describe("Auth — logout", () => {
     });
     await expect(page).toHaveURL(/\/uk\/calendar/);
 
-    await page.click(
-      "button[aria-label='Вийти'], button[aria-label='Sign out']",
-    );
+    await openAccount(page);
+    await page.getByRole("button", { name: "Вийти" }).click();
     await expect(page).toHaveURL(/\/uk\/login/);
     await ctx.close();
   });

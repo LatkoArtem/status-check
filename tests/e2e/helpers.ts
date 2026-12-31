@@ -91,21 +91,22 @@ export async function login(
   ]);
 }
 
-export async function logout(page: Page) {
-  await page.click("button[aria-label='Вийти'], button[aria-label='Sign out'], button[aria-label='Log out']");
-  await page.waitForURL(/\/(uk|en)\/login/);
+/** Signing out is in the account menu. On a phone the theme and the language are there too. */
+export const openAccount = (page: Page) =>
+  page.locator("button[popovertarget='account-menu']").click();
+
+export async function openLook(page: Page) {
+  if (page.viewportSize()!.width < 768) await openAccount(page);
 }
 
-export async function ensureLoggedIn(
-  page: Page,
-  email: string,
-  password: string = TEST_PASSWORD,
-) {
-  const url = page.url();
-  if (!/\/(uk|en)\/(calendar|commitments|settings)/.test(url)) {
-    await login(page, email, password);
-  }
-}
+/** The button in the header opens the form for a new commitment on every page. */
+export const openNew = (page: Page) =>
+  page.getByRole("button", { name: "Створити", exact: true }).click();
+
+/** The row of the list. Its status is the value of a menu, whose text has every status. */
+export const rowOf = (page: Page, title: string) => page.locator("tr").filter({ hasText: title });
+export const statusOf = (page: Page, title: string) =>
+  rowOf(page, title).getByRole("combobox", { name: /^Змінити статус/ });
 
 /** On a phone the filters are behind a button. */
 export async function openFilters(page: Page) {

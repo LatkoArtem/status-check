@@ -8,7 +8,10 @@
     "close": "Close",
     "confirm": "Confirm",
     "clearFilters": "Clear filters",
-    "appDescription": "Tracks team commitments and deadlines on a shared calendar."
+    "appDescription": "Tracks team commitments and deadlines on a shared calendar.",
+    "undo": "Undo",
+    "undone": "Change undone",
+    "open": "Open"
   },
   "auth": {
     "login": "Sign In",
@@ -56,17 +59,20 @@
   "layout": {
     "toggleTheme": "Toggle theme",
     "switchLanguage": "Switch language",
-    "menu": "Sections"
+    "menu": "Sections",
+    "toggleMenu": "Side menu",
+    "account": "Account",
+    "look": "Theme and language",
+    "code": "Source code on GitHub"
   },
   "calendar": {
     "title": "Calendar",
-    "newCommitment": "New commitment",
     "today": "Today",
     "month": "Month",
     "week": "Week",
     "list": "List",
-    "dropConfirmTitle": "Move deadline?",
-    "summary": "{overdue} overdue · {soon} due in the next 7 days"
+    "overdue": "{count} overdue",
+    "soon": "{count} due in the next 7 days"
   },
   "commitment": {
     "title": "Title",
@@ -75,15 +81,13 @@
     "executor": "Executor",
     "checker": "Checker",
     "deadline": "Deadline",
-    "author": "Author",
     "status": "Status",
-    "createdAt": "Created at",
     "statuses": {
       "to_check": "To check",
       "expired": "Expired",
       "done": "Done",
       "not_actual": "Not relevant",
-      "ideas_backlog": "Ideas"
+      "ideas_backlog": "Idea"
     },
     "created": "Commitment created",
     "updated": "Commitment updated",
@@ -100,7 +104,6 @@
     "newCommitment": "New commitment",
     "editCommitment": "Edit commitment",
     "deleteText": "It cannot be brought back.",
-    "people": "Who",
     "moveDay": "Move by a day",
     "moveWeek": "Move by a week",
     "groups": {
@@ -115,7 +118,22 @@
       "text": "Write down the first one: what has to be done, who does it, who checks it and by when.",
       "filtered": "Nothing matches these filters"
     },
-    "hint": "Click a day to add a commitment, drag one to move its deadline."
+    "hint": "Click a day to add a commitment, drag one to move its deadline.",
+    "create": "Create",
+    "key": "Key",
+    "grouped": "Group by deadline",
+    "deadlineMoved": "Deadline moved",
+    "noDescription": "No description",
+    "activity": "Activity",
+    "added": "<b>{name}</b> added this commitment",
+    "changed": "Last change",
+    "due": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "in": "in {days, plural, one {# day} other {# days}}",
+      "overdue": "{days, plural, one {# day} other {# days}} overdue",
+      "overdueToday": "overdue since today"
+    }
   },
   "project": {
     "title": "Projects",
@@ -148,7 +166,8 @@
       "deadline_approaching": "Deadline approaching",
       "status_changed": "Status changed",
       "assigned": "You have been assigned"
-    }
+    },
+    "unread": "Not read yet"
   },
   "settings": {
     "title": "Settings",
@@ -164,12 +183,18 @@
     "roleChanged": "Role changed",
     "you": "You",
     "userRole": "Role",
-    "person": "Person"
+    "person": "Person",
+    "email": "Email"
   },
   "errors": {
     "generic": "It did not work. Try again.",
     "loadFailed": "The list did not load",
     "loadFailedText": "Check the connection and try again.",
     "retry": "Try again"
+  },
+  "search": {
+    "label": "Search commitments",
+    "placeholder": "Search commitments",
+    "clear": "Clear the search"
   }
 }

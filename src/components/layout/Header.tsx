@@ -1,67 +1,63 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { LogOut } from "lucide-react";
-import { Controls } from "./Controls";
-import { ThemeToggle } from "./ThemeToggle";
-import { LanguageSwitcher } from "./LanguageSwitcher";
+import { useTranslations } from "next-intl";
+import { PanelLeft, Plus } from "lucide-react";
 import { NotificationBell } from "~/components/notifications/NotificationBell";
+import { Link } from "~/i18n/navigation";
+import { useCard } from "~/store/card";
+import { useNav } from "~/store/nav";
 import { api } from "~/trpc/react";
-import { useRouter } from "~/i18n/navigation";
+import { AccountMenu } from "./AccountMenu";
+import { Controls } from "./Controls";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
+import { Search } from "./Search";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
-  const locale = useLocale();
   const t = useTranslations();
   const { data: user } = api.user.me.useQuery();
-  const router = useRouter();
+  const openCard = useCard((s) => s.open);
+  const { collapsed, toggle } = useNav();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-4">
-      <div className="min-w-0 flex-1 md:invisible">
-        <Logo />
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background px-3 md:gap-2">
+      {/* As wide as the side menu, so that the search starts where the page does. */}
+      <div className="flex min-w-0 items-center gap-1 md:w-60">
+        <Controls>
+          <button
+            onClick={toggle}
+            aria-expanded={!collapsed}
+            aria-label={t("layout.toggleMenu")}
+            title={t("layout.toggleMenu")}
+            className="btn-icon aria-expanded:bg-transparent aria-expanded:text-muted-foreground max-md:hidden"
+          >
+            <PanelLeft className="size-5" />
+          </button>
+        </Controls>
+        <Link href="/calendar" className="flex items-center gap-2 rounded-sm p-1 font-semibold whitespace-nowrap">
+          <Logo />
+          Status Check
+        </Link>
       </div>
 
-      <div className="flex items-center">
-        {/* Left of the buttons: it loads later and must not move them. */}
-        {user && (
-          <div className="mr-3 hidden max-w-60 flex-col items-end leading-tight sm:flex">
-            <span className="max-w-full truncate text-sm">{user.name}</span>
-            <span className="text-xs text-muted-foreground">
-              {t(`settings.role.${user.role}`)}
-            </span>
-          </div>
-        )}
+      <Controls>
+        <Search className="max-w-md flex-1 max-md:hidden" hotkey />
+        <button onClick={() => openCard({})} className="btn btn-primary max-md:ml-auto max-md:w-10 max-md:px-0">
+          <Plus className="size-5 md:hidden" aria-hidden="true" />
+          <span className="max-md:sr-only">{t("commitment.create")}</span>
+        </button>
+      </Controls>
+
+      <div className="flex items-center gap-1 md:ml-auto">
         <Controls>
-          <LanguageSwitcher />
-          <ThemeToggle />
           <NotificationBell userId={user?.id} />
+          {/* A phone has these two in the account menu. */}
+          <ThemeToggle className="max-md:hidden" />
+          <LanguageSwitcher className="max-md:hidden" />
         </Controls>
-        {/*
-          Server-side signout: posts to /api/signout which clears cookies via
-          @supabase/ssr and returns a 303 redirect to /login. Doing it on the
-          server is the only reliable way — client-side signOut() can leave
-          stale auth cookies that the middleware then accepts as valid,
-          causing /login to bounce right back to /calendar.
-          Outside <Controls>: it works before the page is ready.
-        */}
-        <form
-          action={`/api/signout?locale=${locale}`}
-          method="post"
-          onSubmit={(e) => {
-            if (process.env.NEXT_PUBLIC_DEMO !== "1") return;
-            e.preventDefault();
-            router.push("/login");
-          }}
-        >
-          <button
-            type="submit"
-            aria-label={t("auth.logout")}
-            className="btn-icon"
-          >
-            <LogOut className="h-5 w-5" />
-          </button>
-        </form>
+        {/* Outside <Controls>: signing out works before the page is ready. */}
+        <AccountMenu user={user} />
       </div>
     </header>
   );

@@ -24,22 +24,28 @@ test.describe("Settings — admin", () => {
     await page.click("button:has-text('Проєкти')");
     const projectName = `E2E Proj ${Date.now()}`;
     await page.click("button:has-text('Новий проєкт')");
-    await page.locator("input[type='text']").first().fill(projectName);
+    await page.fill("#project-name", projectName);
     await page.click("button:has-text('Зберегти')");
     await expect(page.locator("text=Проєкт створено")).toBeVisible();
-    await expect(page.locator(`text=${projectName}`)).toBeVisible();
+    await expect(page.locator("main li", { hasText: projectName })).toBeVisible();
   });
 
   test("a project created before the list has loaded is in the list", async ({ page }) => {
-    const release = await holdFirstAnswer(page, "project.list");
-    const name = `E2E Slow ${Date.now()}`;
+    // The page has its list already. The one after the first project is held back,
+    // so the second project appears while that older answer is still on its way.
     await page.click("button:has-text('Проєкти')");
-    await page.click("button:has-text('Новий проєкт')");
-    await page.locator("#project-name").fill(name);
-    await page.click("button:has-text('Зберегти')");
-    await expect(page.locator("text=Проєкт створено")).toBeVisible();
+    await expect(page.locator("main li", { hasText: "Mobile app" })).toBeVisible();
+    const release = await holdFirstAnswer(page, "project.list");
+    const names = ["first", "second"].map((n) => `E2E Slow ${n} ${Date.now()}`);
+    for (const name of names) {
+      await page.click("button:has-text('Новий проєкт')");
+      await page.locator("#project-name").fill(name);
+      await page.click("button:has-text('Зберегти')");
+      // The window closes only after the server has created the project.
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
     release();
-    await expect(page.locator(`text=${name}`)).toBeVisible();
+    for (const name of names) await expect(page.locator("main li", { hasText: name })).toBeVisible();
   });
 
   test("admin can edit a project", async ({ page }) => {
@@ -49,7 +55,7 @@ test.describe("Settings — admin", () => {
     await page.click("button:has-text('Новий проєкт')");
     await page.locator("#project-name").fill(orig);
     await page.click("button:has-text('Зберегти')");
-    await expect(page.locator(`text=${orig}`)).toBeVisible();
+    await expect(page.locator("main li", { hasText: orig })).toBeVisible();
 
     // Edit — use the localized aria-label we put on the icon button
     await page.locator(`button[aria-label="Редагувати ${orig}"]`).click();
@@ -57,7 +63,7 @@ test.describe("Settings — admin", () => {
     await page.locator("#project-name").fill(renamed);
     await page.click("button:has-text('Зберегти')");
     await expect(page.locator("text=Проєкт оновлено")).toBeVisible();
-    await expect(page.locator(`text=${renamed}`)).toBeVisible();
+    await expect(page.locator("main li", { hasText: renamed })).toBeVisible();
   });
 
   test("admin can change another user's role", async ({ page }) => {

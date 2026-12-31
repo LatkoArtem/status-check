@@ -21,20 +21,22 @@ export default async function LoginPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "auth" });
   return (
     <>
-      {process.env.DEMO_DATA === "1" ? (
-        <DemoAccounts />
-      ) : (
-        <p className="text-muted-foreground">
-          {t("demo.elsewhere")}{" "}
-          <a
-            href={`https://latkoartem.github.io/status-check/${locale}/login/`}
-            className="text-foreground underline underline-offset-4"
-          >
-            {t("demo.link")}
-          </a>
-        </p>
-      )}
       <LoginForm />
+      <div className="mt-6 border-t border-border pt-6">
+        {process.env.DEMO_DATA === "1" ? (
+          <DemoAccounts />
+        ) : (
+          <div className="rounded-md bg-selected p-4 text-sm">
+            <p className="font-semibold">{t("demo.elsewhere")}</p>
+            <a
+              href={`https://latkoartem.github.io/status-check/${locale}/login/`}
+              className="link mt-1 inline-block underline underline-offset-4"
+            >
+              {t("demo.link")}
+            </a>
+          </div>
+        )}
+      </div>
     </>
   );
 }

@@ -6,9 +6,23 @@ import { ThemeProvider } from "~/components/theme-provider";
 import { TRPCReactProvider } from "~/trpc/react";
 import { Toaster } from "~/components/ui/Toaster";
 import { routing } from "~/i18n/routing";
+import { NAV_SCRIPT } from "~/store/nav";
 import "~/app/globals.css";
 
-const golos = localFont({ src: "../../fonts/golos-text.woff2", weight: "400 900" });
+// Two files of one font, so that an English page needs only the first. The names of
+// the ranges are in the CSS that comes with them.
+const latin = localFont({
+  src: "../../fonts/noto-sans-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-latin",
+});
+const cyrillic = localFont({
+  src: "../../fonts/noto-sans-cyrillic-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-cyrillic",
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+0301, U+0400-045F, U+0490-0491, U+2116" }],
+});
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -39,13 +53,13 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning className={golos.className}>
+    <html lang={locale} suppressHydrationWarning className={`${latin.variable} ${cyrillic.variable}`}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: NAV_SCRIPT }} />
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider
             attribute="class"
-            defaultTheme="dark"
-            enableSystem={false}
+            defaultTheme="system"
             disableTransitionOnChange
           >
             <TRPCReactProvider>

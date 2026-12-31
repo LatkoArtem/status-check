@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useHydrated } from "~/hooks/use-auth-form";
 import { useSignIn } from "~/hooks/use-sign-in";
 import { cn } from "~/lib/utils";
+import { FormError } from "./AuthField";
 
 // Public accounts from supabase/seed.sql. They exist only where that file was
 // loaded, and the page offers them only there.
@@ -21,9 +22,11 @@ export function DemoAccounts() {
   const [chosen, setChosen] = useState<string>();
 
   return (
-    <section className="space-y-4 rounded-xl border border-border bg-card p-5 md:p-6">
-      <h2 className="text-xl font-semibold">{t("demo.title")}</h2>
-      <p className="text-muted-foreground">{t("demo.hint")}</p>
+    <section>
+      <h2 className="font-semibold">{t("demo.title")}</h2>
+      <p className="mb-4 mt-1 text-sm text-muted-foreground">
+        {t("demo.hint")} {t("demo.roles")}
+      </p>
       <div className="flex flex-col gap-2">
         {(["admin", "member"] as const).map((role) => (
           <button
@@ -34,20 +37,20 @@ export function DemoAccounts() {
               setChosen(role);
               void signIn(DEMO_ACCOUNTS[role], DEMO_PASSWORD);
             }}
-            className={cn("btn min-h-12", role === "admin" && "btn-primary")}
+            className={cn("btn min-h-10", role === "admin" && "btn-primary")}
           >
             {status === "loading" && chosen === role ? t("demo.opening") : t(`demo.${role}`)}
           </button>
         ))}
       </div>
       {status === "error" && (
-        <p role="alert" className="text-destructive">
-          {t("demo.failed")}
-        </p>
+        <div className="mt-3">
+          <FormError>{t("demo.failed")}</FormError>
+        </div>
       )}
-      <p className="text-sm text-muted-foreground">
-        {t(process.env.NEXT_PUBLIC_DEMO === "1" ? "demo.inTab" : "demo.roles")}
-      </p>
+      {process.env.NEXT_PUBLIC_DEMO === "1" && (
+        <p className="mt-4 text-sm text-muted-foreground">{t("demo.inTab")}</p>
+      )}
     </section>
   );
 }

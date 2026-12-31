@@ -42,8 +42,9 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       onClick={toggle}
       disabled={pending}
       aria-label={`${t("switchLanguage")}: ${next.toUpperCase()}`}
+      title={t("switchLanguage")}
       className={cn(
-        "btn-icon text-sm font-medium",
+        "btn-icon text-sm font-semibold",
         pending && "opacity-50",
         className,
       )}

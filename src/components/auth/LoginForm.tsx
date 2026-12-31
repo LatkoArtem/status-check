@@ -22,7 +22,7 @@ export function LoginForm() {
       className="space-y-4"
       noValidate
     >
-      <h2 className="text-xl font-semibold">{t("loginSubtitle")}</h2>
+      <h2 className="font-semibold">{t("loginSubtitle")}</h2>
       {status === "error" && <FormError>{t("errors.loginFailed")}</FormError>}
       <AuthField id="email" type="email" label={t("email")} autoComplete="email" placeholder="you@example.com" />
       <AuthField id="password" type="password" label={t("password")} autoComplete="current-password" />
@@ -30,11 +30,11 @@ export function LoginForm() {
         type="submit"
         disabled={!ready || loading}
         aria-busy={loading}
-        className="btn btn-primary min-h-12 w-full"
+        className="btn btn-primary min-h-10 w-full"
       >
         {loading ? t("login") + "…" : t("login")}
       </button>
-      <Link href="/register" className="btn w-full">
+      <Link href="/register" className="link block py-2 text-center text-sm font-medium">
         {t("noAccount")}
       </Link>
     </form>

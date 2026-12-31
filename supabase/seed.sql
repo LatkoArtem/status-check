@@ -68,7 +68,7 @@ WITH items (title, description, project, author, executor, checker, days, at, st
 )
 INSERT INTO public.commitments (
   title, description, project_id, author_id, updated_by,
-  responsible_executor_id, responsible_checker_id, deadline, status, created_at
+  responsible_executor_id, responsible_checker_id, deadline, status, created_at, updated_at
 )
 SELECT
   title, description,
@@ -79,7 +79,14 @@ SELECT
   ('a0000000-0000-4000-8000-00000000000' || checker)::uuid,
   CURRENT_DATE + days + at::time,
   status::public.commitment_status,
-  CURRENT_DATE - 20 + INTERVAL '9 hours'
+  CURRENT_DATE - 20 + INTERVAL '9 hours',
+  -- Closed two hours before the deadline, expired right after it, the rest never touched.
+  CASE status
+    WHEN 'done' THEN CURRENT_DATE + days + at::time - INTERVAL '2 hours'
+    WHEN 'not_actual' THEN CURRENT_DATE + days + at::time - INTERVAL '2 hours'
+    WHEN 'expired' THEN CURRENT_DATE + days + at::time + INTERVAL '3 minutes'
+    ELSE CURRENT_DATE - 20 + INTERVAL '9 hours'
+  END
 FROM items;
 
 INSERT INTO public.notifications (user_id, commitment_id, type, created_at)

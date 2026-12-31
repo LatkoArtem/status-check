@@ -1,21 +1,8 @@
 "use client";
 
-import { CheckCircle2, XCircle, AlertTriangle, X } from "lucide-react";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useToastStore } from "~/store/toast";
-import { cn } from "~/lib/utils";
-
-const ICON = {
-  success: CheckCircle2,
-  error: XCircle,
-  warning: AlertTriangle,
-};
-
-const STYLE = {
-  success: "text-status-done",
-  error: "text-status-expired",
-  warning: "text-dust",
-};
 
 export function Toaster() {
   const { toasts, remove } = useToastStore();
@@ -25,36 +12,39 @@ export function Toaster() {
 
   return (
     <div
-      className="toaster pointer-events-none fixed inset-x-4 bottom-20 z-[200] flex flex-col items-end gap-2 md:bottom-4"
+      className="toaster pointer-events-none fixed inset-x-4 bottom-20 z-50 flex flex-col gap-2 md:bottom-6 md:left-6 md:right-auto md:w-96"
       role="region"
       aria-live="polite"
       aria-label={tr("notifications.title")}
     >
-      {toasts.map((t) => {
-        const Icon = ICON[t.type];
-        return (
-          <div
-            key={t.id}
-            role={t.type === "error" ? "alert" : "status"}
-            className={cn(
-              "pointer-events-auto flex min-w-[260px] max-w-sm items-center gap-3 rounded-lg border border-input bg-popover py-1 pl-4 pr-1 shadow-xl animate-toast",
-              STYLE[t.type],
-            )}
-          >
-            <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <p className="flex-1 font-medium text-foreground">
-              {t.title}
-            </p>
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          role={t.type === "error" ? "alert" : "status"}
+          className="toast pointer-events-auto flex items-center gap-3 rounded-lg bg-popover py-1.5 pl-4 pr-1.5 text-foreground shadow-overlay"
+        >
+          {t.type === "error" ? (
+            <CircleAlert className="size-5 shrink-0 text-destructive" aria-hidden="true" />
+          ) : (
+            <CircleCheck className="size-5 shrink-0 text-success" aria-hidden="true" />
+          )}
+          <p className="min-w-0 flex-1 py-1.5 text-sm font-semibold">{t.title}</p>
+          {t.action && (
             <button
-              onClick={() => remove(t.id)}
-              aria-label={tr("common.close")}
-              className="btn-icon"
+              onClick={() => {
+                remove(t.id);
+                t.action!.run();
+              }}
+              className="btn btn-subtle px-2 text-selected-foreground"
             >
-              <X className="h-4 w-4" />
+              {t.action.label}
             </button>
-          </div>
-        );
-      })}
+          )}
+          <button onClick={() => remove(t.id)} aria-label={tr("common.close")} className="btn-icon">
+            <X className="size-4" />
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
