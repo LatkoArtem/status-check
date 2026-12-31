@@ -133,11 +133,11 @@ If you changed `APP_PORT`, put the address in front: `BASE_URL=http://localhost:
 
 The browser tests leave their own people, projects and commitments in the demo data. To get the clean demo back, run `docker compose down -v` and start the app again.
 
-GitHub Actions runs both sets together with the linter, the type check and the build. [This run](https://github.com/LatkoArtem/status-check/actions/runs/52596687225) passed 23 API tests and 341 browser checks: 68 tests in five combinations of browser and screen size, plus one that prepares the accounts.
+GitHub Actions runs both sets together with the linter, the type check and the build. [This run](https://github.com/LatkoArtem/status-check/actions/runs/52867463363) passed 24 API tests and 403 browser checks: 81 tests in five combinations of browser and screen size, plus one that prepares the accounts. Three more are skipped: column sorting on the two narrow screens, which do not have it, and dragging in the calendar on the phone, which is not tested.
 
 What was checked and how:
 
-- The app in Docker with the demo data: in a browser and with all tests.
+- The app in Docker with the demo data: with all these tests, in GitHub Actions.
 - Emails: only against a local stub server. None was sent through Resend.
 - The demo: in a browser at four widths from 360 to 1440 px, with an accessibility check (axe) on every page and window.
 - A hosted Supabase project and instant updates of the notification bell: not checked. In Docker the bell asks for news every 30 seconds.
