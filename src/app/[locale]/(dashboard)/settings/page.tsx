@@ -84,13 +84,13 @@ function UsersSection({ currentUserId }: { currentUserId: string }) {
           <tr>
             <th scope="col" className="px-4 py-2.5 font-semibold">{t("person")}</th>
             <th scope="col" className="hidden px-4 py-2.5 font-semibold md:table-cell">{t("email")}</th>
-            <th scope="col" className="w-40 py-2.5 pr-4 font-semibold md:w-52">{t("userRole")}</th>
+            <th scope="col" className="w-38 py-2.5 pr-4 font-semibold md:w-52">{t("userRole")}</th>
           </tr>
         </thead>
         <tbody>
           {users.map((u) => (
             <tr key={u.id} className="border-t border-border">
-              <td className="px-4 py-2.5">
+              <td className="py-2.5 pr-2 pl-4 md:pr-4">
                 <div className="flex items-center gap-3">
                   <Avatar name={u.name} className="size-8" />
                   <div className="min-w-0 [overflow-wrap:anywhere]">
