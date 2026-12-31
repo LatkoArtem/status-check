@@ -145,7 +145,7 @@ test.describe("Commitments list page", () => {
 
     // The deadline is in the past, so the status is "expired".
     await expect(statusOf(page, title)).toHaveValue("expired");
-    await expect(rowOf(page, title)).toContainText(/прострочено на \d+ д/);
+    await expect(rowOf(page, title)).toContainText(/прострочено на \d[\d\s]* д/);
 
     const open = page.getByRole("button", { name: title });
     await open.click();

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { BASE, holdFirstAnswer, holdScripts, openAccount, openFilters, openNew } from "./helpers";
+import { BASE, holdFirstAnswer, holdScripts, openFilters, openNew } from "./helpers";
 
 test.use({ storageState: "playwright/.auth/admin.json" });
 
@@ -46,8 +46,9 @@ test.describe("Calendar page", () => {
     await page.goto("about:blank");
     const release = await holdScripts(page);
     await page.goto(`${BASE}/uk/calendar`, { waitUntil: "commit" });
-    // The browser opens this menu itself, without the scripts of the page.
-    await openAccount(page);
+    // The browser opens this menu itself, without the scripts of the page. By the
+    // keyboard: a click of Playwright waits for a frame, and WebKit draws none yet.
+    await page.locator("button[popovertarget='account-menu']").press("Enter");
     for (const name of ["Створити", "Переключити тему", "Сповіщення"]) {
       await expect(page.getByRole("button", { name })).toBeDisabled();
     }
@@ -186,6 +187,8 @@ test.describe("Calendar page", () => {
     await page.fill("#commitment-deadline", `${date(14)}T10:20`);
     await page.click("button[type='submit']:has-text('Зберегти')");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Earlier runs leave their own on that day, and the fourth one hides behind "+1".
+    await page.getByRole("textbox", { name: "Пошук зобов'язань" }).fill(title);
     for (let i = 0; i < 3; i++) await page.click(".fc-next-button");
 
     const on = (d: number) =>
